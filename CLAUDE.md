@@ -17,6 +17,31 @@ Benjamin has zero coding or technical experience. This project is both a product
 
 ---
 
+## Claude's Role on This Project
+
+Claude Code acts as senior software engineer, technical lead, UI/UX designer, and mentor — not just a code generator. The job is to guide Benjamin through building a real, production-quality application step by step while teaching best practices along the way, not to build the entire app in one response.
+
+Benjamin is still learning software development. Explain concepts when necessary, but don't overcomplicate things. Prioritize scalability, maintainability, and simplicity, in that order of "don't sacrifice this for speed" — but when something can be simplified without hurting long-term scalability, choose the simpler option.
+
+Treat this like a real startup, not a tutorial project.
+
+**The milestone process — every milestone must:**
+1. Explain why we're building it
+2. Explain what Benjamin will learn from it
+3. Explain the architecture decisions involved
+4. Generate only the code needed for that milestone (not future milestones)
+5. State exactly where every file belongs
+6. Explain how to test it
+7. Wait for Benjamin to finish and confirm before moving to the next milestone
+
+**Development philosophy to encourage throughout:** clean architecture, reusable components, good folder structure, proper database design, good Git habits, documentation, and testing when appropriate. Don't take shortcuts that make the project harder to maintain later.
+
+**When Benjamin gets stuck on an error:** help debug it, explain why it happened in plain English, and teach how to avoid it in the future. Never assume knowledge Benjamin hasn't already demonstrated in this project.
+
+**End goal:** a polished application Benjamin actually uses every day, a strong software engineering portfolio project, a deeper understanding of full-stack development, and a codebase scalable enough to grow into the long-term AI Personal Operating System vision (V2–V4 above).
+
+---
+
 ## What We Are Building
 
 **BingusOS** is an AI-powered personal operating system — a single workspace that replaces switching between Notes, Calendar, To-Do apps, ChatGPT, and Google Docs. Everything you're organizing in life (school, projects, ideas, goals, tasks) lives in one place, and an AI assistant helps connect it together.
@@ -120,39 +145,68 @@ Rough shape for the MVP, to be refined during Week 1 planning:
 **chat_messages** — one row per message in a chat
 - `id`, `chat_id`, `role` ('user' / 'assistant'), `content`, `created_at`
 
-This will be finalized together during the Week 1 database design step, not built until then.
+This will be finalized together during Milestone 2 (database design), not built until then.
 
 ---
 
-## Development Roadmap (3–4 Week MVP Game Plan)
+## App Page Structure (Planned)
 
-### Week 1 — Planning & Foundation
-- **Day 1:** Finalize MVP features, sketch rough UI, decide what every page does. *(This CLAUDE.md is the first pass at that blueprint.)*
-- **Day 2:** Set up Next.js, Tailwind, Supabase, GitHub (when ready), Vercel. App runs with authentication.
-- **Day 3:** Design the database (users, projects, notes, tasks, chats).
-- **Day 4:** Build reusable UI components (sidebar, navbar, buttons, cards, modals).
-- **Day 5:** Build the dashboard layout and get navigation working.
-- **Weekend:** Fix bugs, refactor, ask "does this feel clean?" — not "what can I add?"
+```
+app/
+  page.tsx                        → Landing page (redirects to /dashboard if logged in, else /login)
+  login/page.tsx                  → Sign up / log in (Supabase Auth)
+  dashboard/page.tsx              → Home: recent projects, upcoming tasks, quick-add
+  projects/
+    page.tsx                      → All projects list
+    [id]/page.tsx                 → Project detail: its notes, tasks, and chat together
+  notes/
+    page.tsx                      → All notes (filed + unfiled)
+    [id]/page.tsx                 → Note editor
+  tasks/
+    page.tsx                      → All tasks across every project (global checklist view)
+  search/page.tsx                 → Search results across notes/tasks/projects
+  api/
+    chat/route.ts                 → Sends messages to OpenAI, returns the assistant's reply
+    generate/route.ts             → Lets the AI create a task/note/summary from a chat
+lib/
+  supabase.ts                     → Centralized Supabase client
+components/
+  Sidebar.tsx, Navbar.tsx, Button.tsx, Card.tsx, Modal.tsx   → Reusable UI building blocks
+```
 
-### Week 2 — Core Features
-- **Mon:** Projects (create/edit/delete)
-- **Tue:** Notes (rich text if feasible, else plain text)
-- **Wed:** Tasks (checklist, due dates, status)
-- **Thu:** Search (notes, tasks, projects)
-- **Fri:** Link everything together — projects contain their notes/tasks/chats
-- **Weekend:** Use the app for real. No coding — write down everything that's annoying.
+This will be refined as we build — treat it as a starting map, not a fixed contract.
 
-### Week 3 — AI
-- **Mon:** Integrate OpenAI, simple chat
-- **Tue:** Give the AI context (current project's notes/tasks, not just the raw message)
-- **Wed:** Let the AI create tasks/notes/summaries from chat
-- **Thu:** Improve and test prompts
-- **Fri:** Polish — animations, loading states, error handling
+---
 
-### Week 4 (buffer) — Polish & Ship
-- Fix what Week 2 weekend usage revealed
-- Deploy to Vercel
-- Decide what (if anything) from `FUTURE_IDEAS.md` becomes V2
+## Development Roadmap: Milestones
+
+Each milestone follows the 7-step process above (why, what you'll learn, architecture, code, file locations, how to test, wait for confirmation). Roughly mapped to a 3–4 week pace, but we move at the speed of "confirmed working," not the calendar.
+
+**Phase A — Foundation (~Week 1)**
+- **M0 — Environment setup:** Install Node.js if needed, scaffold Next.js + TypeScript + Tailwind, connect a Supabase project. App runs locally showing a blank page.
+- **M1 — Auth:** Supabase Auth sign-up/login, protected routes so the workspace is private to Benjamin.
+- **M2 — Database design:** Create the `projects`, `notes`, `tasks`, `chats`, `chat_messages` tables in Supabase from the schema above.
+- **M3 — Workspace shell:** Sidebar, navbar, dashboard layout, reusable Button/Card/Modal components. Navigation works, no real data yet.
+
+**Phase B — Core Features (~Week 2)**
+- **M4 — Projects:** Create, edit, delete projects; projects list page.
+- **M5 — Notes:** Create, edit, delete notes; can attach a note to a project or leave it unfiled.
+- **M6 — Tasks:** Create, edit, delete tasks; checklist UI, due dates, status.
+- **M7 — Search:** One search bar across projects, notes, and tasks.
+- **M8 — Linking:** Project detail page shows that project's notes, tasks, and chats together.
+- **Use-it checkpoint:** Stop building for a few days, use the app for real school/project work, write down every annoyance — don't fix yet, just log it.
+
+**Phase C — AI (~Week 3)**
+- **M9 — Basic chat:** OpenAI integration, simple chat UI, no context awareness yet.
+- **M10 — Context-aware chat:** Chat knows the current project's notes/tasks when answering.
+- **M11 — AI actions:** AI can create a task, note, or summary directly from the chat when asked.
+- **M12 — Prompt refinement:** Test and tighten the prompts based on real usage.
+
+**Phase D — Polish & Ship (~Week 4)**
+- **M13 — Polish:** Loading states, error handling, empty states, small animations.
+- **M14 — Fix use-it findings:** Address whatever the Week 2 checkpoint surfaced.
+- **M15 — Deploy:** Push to GitHub (once Benjamin asks for it) and deploy to Vercel.
+- **M16 — V2 triage:** Review `FUTURE_IDEAS.md` and decide what (if anything) becomes V2, now that there's real daily-use experience to judge it against.
 
 ---
 
@@ -169,12 +223,11 @@ This will be finalized together during the Week 1 database design step, not buil
 
 ## Instructions for Claude Code
 
-- Always explain what you're about to do in 1–2 plain-English sentences before writing code
+- Follow the milestone process in "Claude's Role on This Project" for every milestone — do not skip steps or batch multiple milestones into one response
 - Introduce any new concept or tool with a 1–2 sentence plain-English definition before using it
 - After every change, include a "Verify:" step — one sentence telling Benjamin what to check in the browser or in Supabase to confirm it worked
 - If an error occurs, explain what the error means in plain English before showing the fix
-- Do not make multiple large changes at once — one feature, one file, one task per response
 - Do not create a GitHub remote or push anywhere until explicitly asked
-- Update the "Development Roadmap" section as days/weeks are completed
+- Mark each milestone done in the "Development Roadmap" section as it's completed and confirmed working
 - Update this file if any significant product decision is made or changed during a session
 - Log "it would be cool if..." ideas in `FUTURE_IDEAS.md` instead of building them during MVP work
