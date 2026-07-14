@@ -8,6 +8,7 @@ const navItems = [
   { href: "/projects", label: "Projects" },
   { href: "/notes", label: "Notes" },
   { href: "/tasks", label: "Tasks" },
+  { href: "/search", label: "Search" },
 ];
 
 export default function Sidebar() {
