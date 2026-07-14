@@ -193,11 +193,11 @@ Each milestone follows the 7-step process above (why, what you'll learn, archite
 - **M5 — Notes: ✅ Done, confirmed working by Benjamin.** Create, edit, delete notes; can attach a note to a project or leave it unfiled.
 - **M6 — Tasks: ✅ Done, confirmed working by Benjamin.** Create, edit, delete tasks; checklist UI with due dates, status, and a quick-toggle checkbox.
 - **M7 — Search: ✅ Done.** One search bar (in the navbar) across projects, notes, and tasks.
-- **M8 — Linking:** Project detail page shows that project's notes, tasks, and chats together.
-- **Use-it checkpoint:** Stop building for a few days, use the app for real school/project work, write down every annoyance — don't fix yet, just log it.
+- **M8 — Linking: ✅ Done.** Project detail page shows that project's notes and tasks (chats will be added once M9 builds the chat feature itself). Not yet confirmed by Benjamin.
+- **Use-it checkpoint:** Stop building for a few days, use the app for real school/project work, write down every annoyance — don't fix yet, just log it. (Only Benjamin can do this one.)
 
 **Phase C — AI (~Week 3)**
-- **M9 — Basic chat:** OpenAI integration, simple chat UI, no context awareness yet.
+- **M9 — Basic chat:** OpenAI integration, simple chat UI, no context awareness yet. **Blocked: needs an `OPENAI_API_KEY` from Benjamin before this can start.**
 - **M10 — Context-aware chat:** Chat knows the current project's notes/tasks when answering.
 - **M11 — AI actions:** AI can create a task, note, or summary directly from the chat when asked.
 - **M12 — Prompt refinement:** Test and tighten the prompts based on real usage.
