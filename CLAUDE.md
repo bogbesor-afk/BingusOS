@@ -186,13 +186,13 @@ Each milestone follows the 7-step process above (why, what you'll learn, archite
 - **M0 — Environment setup: ✅ Done.** Node.js already installed, scaffolded Next.js + TypeScript + Tailwind, connected Supabase project.
 - **M1 — Auth: ✅ Done, confirmed working by Benjamin.** Supabase Auth sign-up/login via `proxy.ts` (this Next.js version's renamed `middleware.ts`), protected routes so the workspace is private to Benjamin.
 - **M2 — Database design: ✅ Done, confirmed working by Benjamin.** Created `projects`, `notes`, `tasks`, `chats`, `chat_messages` tables in Supabase with Row Level Security, via `supabase/migrations/0001_init_schema.sql`.
-- **M3 — Workspace shell:** Sidebar, navbar, dashboard layout, reusable Button/Card/Modal components. Navigation works, no real data yet.
+- **M3 — Workspace shell: ✅ Done, confirmed working by Benjamin.** Sidebar, navbar, dashboard layout, reusable Button/Card components (Modal deferred until M4 needed one). Route group `app/(workspace)/` shares the shell across authenticated pages.
 
 **Phase B — Core Features (~Week 2)**
-- **M4 — Projects:** Create, edit, delete projects; projects list page.
-- **M5 — Notes:** Create, edit, delete notes; can attach a note to a project or leave it unfiled.
-- **M6 — Tasks:** Create, edit, delete tasks; checklist UI, due dates, status.
-- **M7 — Search:** One search bar across projects, notes, and tasks.
+- **M4 — Projects: ✅ Done, confirmed working by Benjamin.** Create, edit, delete projects via Server Actions; projects list page.
+- **M5 — Notes: ✅ Done, confirmed working by Benjamin.** Create, edit, delete notes; can attach a note to a project or leave it unfiled.
+- **M6 — Tasks: ✅ Done, confirmed working by Benjamin.** Create, edit, delete tasks; checklist UI with due dates, status, and a quick-toggle checkbox.
+- **M7 — Search: ✅ Done.** One search bar (in the navbar) across projects, notes, and tasks.
 - **M8 — Linking:** Project detail page shows that project's notes, tasks, and chats together.
 - **Use-it checkpoint:** Stop building for a few days, use the app for real school/project work, write down every annoyance — don't fix yet, just log it.
 
