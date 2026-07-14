@@ -14,7 +14,7 @@ type Note = {
   content: string | null;
   project_id: string | null;
   created_at: string;
-  projects: { name: string }[] | null;
+  projects: { name: string } | null;
 };
 
 export default function NotesClient({
@@ -56,9 +56,9 @@ export default function NotesClient({
                 <h2 className="font-medium text-black dark:text-zinc-50">
                   {note.title || "Untitled note"}
                 </h2>
-                {note.projects?.[0] && (
+                {note.projects && (
                   <span className="shrink-0 rounded-full bg-black/[.06] px-2 py-0.5 text-xs text-zinc-600 dark:bg-white/[.08] dark:text-zinc-400">
-                    {note.projects[0].name}
+                    {note.projects.name}
                   </span>
                 )}
               </div>
