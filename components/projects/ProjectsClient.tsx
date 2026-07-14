@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import ProjectFormModal from "@/components/projects/ProjectFormModal";
@@ -46,9 +47,12 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((project) => (
             <Card key={project.id} className="flex flex-col gap-2 p-6">
-              <h2 className="font-medium text-black dark:text-zinc-50">
+              <Link
+                href={`/projects/${project.id}`}
+                className="font-medium text-black hover:underline dark:text-zinc-50"
+              >
                 {project.name}
-              </h2>
+              </Link>
               {project.description && (
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">
                   {project.description}
