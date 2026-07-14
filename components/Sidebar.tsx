@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const navItems = [{ href: "/dashboard", label: "Dashboard" }];
+const navItems = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/projects", label: "Projects" },
+];
 
 export default function Sidebar() {
   const pathname = usePathname();
