@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Button from "@/components/ui/Button";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -77,13 +78,9 @@ export default function LoginPage() {
           {error && <p className="text-sm text-red-600">{error}</p>}
           {message && <p className="text-sm text-emerald-600">{message}</p>}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-2 h-10 rounded-md bg-foreground text-sm font-medium text-background transition-colors hover:bg-[#383838] disabled:opacity-50 dark:hover:bg-[#ccc]"
-          >
+          <Button type="submit" disabled={loading} className="mt-2 w-full">
             {loading ? "Please wait..." : mode === "sign-in" ? "Sign in" : "Sign up"}
-          </button>
+          </Button>
         </form>
 
         <button
