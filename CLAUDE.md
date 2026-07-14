@@ -185,7 +185,7 @@ Each milestone follows the 7-step process above (why, what you'll learn, archite
 **Phase A — Foundation (~Week 1)**
 - **M0 — Environment setup: ✅ Done.** Node.js already installed, scaffolded Next.js + TypeScript + Tailwind, connected Supabase project.
 - **M1 — Auth: ✅ Done, confirmed working by Benjamin.** Supabase Auth sign-up/login via `proxy.ts` (this Next.js version's renamed `middleware.ts`), protected routes so the workspace is private to Benjamin.
-- **M2 — Database design:** Create the `projects`, `notes`, `tasks`, `chats`, `chat_messages` tables in Supabase from the schema above.
+- **M2 — Database design: ✅ Done, confirmed working by Benjamin.** Created `projects`, `notes`, `tasks`, `chats`, `chat_messages` tables in Supabase with Row Level Security, via `supabase/migrations/0001_init_schema.sql`.
 - **M3 — Workspace shell:** Sidebar, navbar, dashboard layout, reusable Button/Card/Modal components. Navigation works, no real data yet.
 
 **Phase B — Core Features (~Week 2)**
