@@ -45,13 +45,13 @@ export default function NotesClient({
       </div>
 
       {notes.length === 0 ? (
-        <Card className="text-center text-zinc-600 dark:text-zinc-400">
+        <Card className="p-6 text-center text-zinc-600 dark:text-zinc-400">
           No notes yet. Create your first one to get started.
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {notes.map((note) => (
-            <Card key={note.id} className="flex flex-col gap-2">
+            <Card key={note.id} className="flex flex-col gap-2 p-6">
               <div className="flex items-start justify-between gap-2">
                 <h2 className="font-medium text-black dark:text-zinc-50">
                   {note.title || "Untitled note"}

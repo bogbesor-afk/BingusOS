@@ -39,13 +39,13 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
       </div>
 
       {projects.length === 0 ? (
-        <Card className="text-center text-zinc-600 dark:text-zinc-400">
+        <Card className="p-6 text-center text-zinc-600 dark:text-zinc-400">
           No projects yet. Create your first one to get started.
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((project) => (
-            <Card key={project.id} className="flex flex-col gap-2">
+            <Card key={project.id} className="flex flex-col gap-2 p-6">
               <h2 className="font-medium text-black dark:text-zinc-50">
                 {project.name}
               </h2>
