@@ -108,6 +108,8 @@ The app should feel:
 - Similar to Notion, Linear, and Apple apps
 - No clutter — everything on screen should be intentional
 
+**Design update (decided during the AI chat milestone):** the app now has a signature neon-green accent (`--accent` in `app/globals.css`), used sparingly for glow effects — the sidebar logo, active nav item, primary button hover, and especially the chat panel (glowing message bubbles, a pulsing "thinking" indicator, an animated LED-strip line under the navbar). This only applies in dark mode; light mode stays plain. The intent is a "cool AI bot" identity concentrated on the chat/brand surfaces, not neon plastered across every CRUD screen — plain forms (Projects/Notes/Tasks lists) stay close to the original clean/calm look so the app doesn't turn visually noisy.
+
 ---
 
 ## GitHub Repository
@@ -193,14 +195,14 @@ Each milestone follows the 7-step process above (why, what you'll learn, archite
 - **M5 — Notes: ✅ Done, confirmed working by Benjamin.** Create, edit, delete notes; can attach a note to a project or leave it unfiled.
 - **M6 — Tasks: ✅ Done, confirmed working by Benjamin.** Create, edit, delete tasks; checklist UI with due dates, status, and a quick-toggle checkbox.
 - **M7 — Search: ✅ Done.** One search bar (in the navbar) across projects, notes, and tasks.
-- **M8 — Linking: ✅ Done.** Project detail page shows that project's notes and tasks (chats will be added once M9 builds the chat feature itself). Not yet confirmed by Benjamin.
-- **Use-it checkpoint:** Stop building for a few days, use the app for real school/project work, write down every annoyance — don't fix yet, just log it. (Only Benjamin can do this one.)
+- **M8 — Linking: ✅ Done.** Project detail page shows that project's notes and tasks, plus an embedded chat panel (added once M9 built the chat feature). Not yet confirmed by Benjamin.
+- **Use-it checkpoint:** Stop building for a few days, use the app for real school/project work, write down every annoyance — don't fix yet, just log it. (Only Benjamin can do this one — still pending.)
 
 **Phase C — AI (~Week 3)**
-- **M9 — Basic chat:** OpenAI integration, simple chat UI, no context awareness yet. **Blocked: needs an `OPENAI_API_KEY` from Benjamin before this can start.**
-- **M10 — Context-aware chat:** Chat knows the current project's notes/tasks when answering.
-- **M11 — AI actions:** AI can create a task, note, or summary directly from the chat when asked.
-- **M12 — Prompt refinement:** Test and tighten the prompts based on real usage.
+- **M9 — Basic chat: ✅ Done.** OpenAI Responses API integration (`gpt-5.4-mini`), chat UI at `/chat`, personality is witty/Rick-and-Morty-esque per `app/(workspace)/chat/actions.ts`. Not yet confirmed by Benjamin (needs his real login session to test).
+- **M10 — Context-aware chat: ✅ Done.** When chatting from a project's page, the assistant is given that project's notes and tasks as context.
+- **M11 — AI actions: ✅ Done.** AI can create a task or note directly via OpenAI tool-calling (`create_task`, `create_note`), verified working with a real API test call before wiring into the UI.
+- **M12 — Prompt refinement:** Deferred until Benjamin has used the chat for real and can say what needs tightening.
 
 **Phase D — Polish & Ship (~Week 4)**
 - **M13 — Polish:** Loading states, error handling, empty states, small animations.

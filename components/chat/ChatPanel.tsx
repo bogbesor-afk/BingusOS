@@ -48,7 +48,7 @@ export default function ChatPanel({
   }
 
   return (
-    <Card className="flex flex-col overflow-hidden">
+    <Card className="flex flex-col overflow-hidden dark:shadow-[0_0_24px_-8px_var(--accent-glow)]">
       <div className="flex max-h-96 flex-col gap-3 overflow-y-auto p-4">
         {messages.length === 0 && (
           <p className="text-sm text-zinc-500 dark:text-zinc-500">
@@ -61,15 +61,23 @@ export default function ChatPanel({
             className={`max-w-[80%] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm ${
               message.role === "user"
                 ? "self-end bg-foreground text-background"
-                : "self-start bg-black/[.05] text-black dark:bg-white/[.08] dark:text-zinc-50"
+                : "self-start bg-black/[.05] text-black dark:border dark:border-[var(--accent)]/30 dark:bg-white/[.08] dark:text-zinc-50 dark:shadow-[0_0_10px_-4px_var(--accent-glow)]"
             }`}
           >
             {message.content}
           </div>
         ))}
         {isPending && (
-          <div className="self-start rounded-lg bg-black/[.05] px-3 py-2 text-sm text-zinc-500 dark:bg-white/[.08] dark:text-zinc-500">
-            Thinking...
+          <div className="flex items-center gap-1.5 self-start rounded-lg bg-black/[.05] px-3 py-2.5 dark:bg-white/[.08]">
+            <span className="glow-dot h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-[var(--accent)]" />
+            <span
+              className="glow-dot h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-[var(--accent)]"
+              style={{ animationDelay: "0.2s" }}
+            />
+            <span
+              className="glow-dot h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-[var(--accent)]"
+              style={{ animationDelay: "0.4s" }}
+            />
           </div>
         )}
         <div ref={bottomRef} />
@@ -84,7 +92,7 @@ export default function ChatPanel({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask BingusOS anything..."
-          className="flex-1 rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50"
+          className="flex-1 rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)] dark:focus:shadow-[0_0_0_3px_var(--accent-glow)]"
         />
         <Button type="submit" disabled={isPending}>
           Send
