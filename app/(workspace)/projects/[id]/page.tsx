@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Card from "@/components/ui/Card";
+import ChatPanel from "@/components/chat/ChatPanel";
+import { sendChatMessage } from "@/app/(workspace)/chat/actions";
 
 export default async function ProjectDetailPage({
   params,
@@ -11,21 +13,31 @@ export default async function ProjectDetailPage({
   const { id } = await params;
   const supabase = await createClient();
 
-  const [{ data: project }, { data: notes }, { data: tasks }] = await Promise.all([
-    supabase.from("projects").select("id, name, description").eq("id", id).single(),
-    supabase
-      .from("notes")
-      .select("id, title, content")
-      .eq("project_id", id)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("tasks")
-      .select("id, title, status, due_date")
-      .eq("project_id", id)
-      .order("created_at", { ascending: false }),
-  ]);
+  const [{ data: project }, { data: notes }, { data: tasks }, { data: chat }] =
+    await Promise.all([
+      supabase.from("projects").select("id, name, description").eq("id", id).single(),
+      supabase
+        .from("notes")
+        .select("id, title, content")
+        .eq("project_id", id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("tasks")
+        .select("id, title, status, due_date")
+        .eq("project_id", id)
+        .order("created_at", { ascending: false }),
+      supabase.from("chats").select("id").eq("project_id", id).maybeSingle(),
+    ]);
 
   if (!project) notFound();
+
+  const { data: chatMessages } = chat
+    ? await supabase
+        .from("chat_messages")
+        .select("id, role, content")
+        .eq("chat_id", chat.id)
+        .order("created_at", { ascending: true })
+    : { data: [] };
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -119,6 +131,16 @@ export default async function ProjectDetailPage({
             No tasks attached to this project yet.
           </Card>
         )}
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-500">
+          Chat about this project
+        </h2>
+        <ChatPanel
+          initialMessages={chatMessages ?? []}
+          action={sendChatMessage.bind(null, id)}
+        />
       </section>
     </div>
   );

@@ -1,0 +1,226 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { openai, CHAT_MODEL } from "@/lib/openai";
+import { revalidatePath } from "next/cache";
+
+const tools = [
+  {
+    type: "function" as const,
+    name: "create_task",
+    description: "Create a new task in the user's workspace.",
+    parameters: {
+      type: "object",
+      properties: {
+        title: { type: "string", description: "The task title" },
+        due_date: {
+          type: ["string", "null"],
+          description: "Due date in YYYY-MM-DD format, or null if not mentioned.",
+        },
+      },
+      required: ["title", "due_date"],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+  {
+    type: "function" as const,
+    name: "create_note",
+    description: "Create a new note in the user's workspace, e.g. to save a summary.",
+    parameters: {
+      type: "object",
+      properties: {
+        title: {
+          type: ["string", "null"],
+          description: "A short title for the note, or null if none fits.",
+        },
+        content: { type: "string", description: "The note's content" },
+      },
+      required: ["title", "content"],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+];
+
+async function getOrCreateChat(userId: string, projectId: string | null) {
+  const supabase = await createClient();
+
+  const base = supabase.from("chats").select("id").eq("user_id", userId);
+  const { data: existing } = await (
+    projectId ? base.eq("project_id", projectId) : base.is("project_id", null)
+  ).maybeSingle();
+
+  if (existing) return existing.id;
+
+  const { data: created, error } = await supabase
+    .from("chats")
+    .insert({ user_id: userId, project_id: projectId })
+    .select("id")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return created.id;
+}
+
+function buildInstructions(context: {
+  project: { name: string; description: string | null } | null;
+  notes: { title: string | null; content: string | null }[];
+  tasks: { title: string; status: string; due_date: string | null }[];
+}) {
+  let instructions =
+    "You are the AI assistant inside BingusOS, a personal workspace app for organizing projects, notes, and tasks. Talk with a witty, sarcastic, Rick-and-Morty-esque energy - clever one-liners are welcome - but never let the jokes get in the way of actually being useful. Keep responses reasonably concise.\n\n" +
+    "You can create tasks and notes directly in the workspace using the tools available to you. Use them when the user asks you to remember something, track a to-do, or save a summary - don't just describe what you would do, actually do it.";
+
+  if (context.project) {
+    const notesList =
+      context.notes.length > 0
+        ? context.notes
+            .map((n) => `- ${n.title || "Untitled"}: ${n.content ?? ""}`)
+            .join("\n")
+        : "(none)";
+    const tasksList =
+      context.tasks.length > 0
+        ? context.tasks
+            .map(
+              (t) =>
+                `- [${t.status}] ${t.title}${t.due_date ? ` (due ${t.due_date})` : ""}`
+            )
+            .join("\n")
+        : "(none)";
+
+    instructions += `\n\nCurrent project: "${context.project.name}"${
+      context.project.description ? ` - ${context.project.description}` : ""
+    }\n\nNotes in this project:\n${notesList}\n\nTasks in this project:\n${tasksList}\n\nWhen the user asks you to create a task or note without saying otherwise, it belongs to this project.`;
+  }
+
+  return instructions;
+}
+
+export async function sendChatMessage(
+  projectId: string | null,
+  formData: FormData
+) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+
+  const text = (formData.get("message") as string)?.trim();
+  if (!text) return;
+
+  const chatId = await getOrCreateChat(user.id, projectId);
+
+  const { error: insertError } = await supabase.from("chat_messages").insert({
+    chat_id: chatId,
+    role: "user",
+    content: text,
+  });
+  if (insertError) throw new Error(insertError.message);
+
+  const { data: history } = await supabase
+    .from("chat_messages")
+    .select("role, content")
+    .eq("chat_id", chatId)
+    .order("created_at", { ascending: true });
+
+  let project: { name: string; description: string | null } | null = null;
+  let notes: { title: string | null; content: string | null }[] = [];
+  let tasks: { title: string; status: string; due_date: string | null }[] = [];
+
+  if (projectId) {
+    const [projectResult, notesResult, tasksResult] = await Promise.all([
+      supabase
+        .from("projects")
+        .select("name, description")
+        .eq("id", projectId)
+        .single(),
+      supabase.from("notes").select("title, content").eq("project_id", projectId),
+      supabase
+        .from("tasks")
+        .select("title, status, due_date")
+        .eq("project_id", projectId),
+    ]);
+    project = projectResult.data;
+    notes = notesResult.data ?? [];
+    tasks = tasksResult.data ?? [];
+  }
+
+  const instructions = buildInstructions({ project, notes, tasks });
+
+  const input = (history ?? []).map((m) => ({
+    role: m.role as "user" | "assistant",
+    content: m.content,
+  }));
+
+  let response = await openai.responses.create({
+    model: CHAT_MODEL,
+    instructions,
+    input,
+    tools,
+  });
+
+  const functionCalls = response.output.filter(
+    (item) => item.type === "function_call"
+  );
+
+  if (functionCalls.length > 0) {
+    const toolOutputs = [];
+
+    for (const call of functionCalls) {
+      const args = JSON.parse(call.arguments) as Record<string, string | null>;
+      let result: string;
+
+      if (call.name === "create_task") {
+        const { error } = await supabase.from("tasks").insert({
+          user_id: user.id,
+          project_id: projectId,
+          title: args.title,
+          due_date: args.due_date || null,
+        });
+        result = error ? `Failed: ${error.message}` : "Task created.";
+      } else if (call.name === "create_note") {
+        const { error } = await supabase.from("notes").insert({
+          user_id: user.id,
+          project_id: projectId,
+          title: args.title || null,
+          content: args.content,
+        });
+        result = error ? `Failed: ${error.message}` : "Note created.";
+      } else {
+        result = "Unknown tool.";
+      }
+
+      toolOutputs.push({
+        type: "function_call_output" as const,
+        call_id: call.call_id,
+        output: result,
+      });
+    }
+
+    response = await openai.responses.create({
+      model: CHAT_MODEL,
+      instructions,
+      // The SDK's output-item and input-item types don't perfectly align
+      // (over an unrelated tool type we never use), even though resending
+      // prior output items back as input is the documented tool-call pattern.
+      input: [...input, ...response.output, ...toolOutputs] as never,
+      tools,
+    });
+  }
+
+  const { error: replyError } = await supabase.from("chat_messages").insert({
+    chat_id: chatId,
+    role: "assistant",
+    content: response.output_text || "(no response)",
+  });
+  if (replyError) throw new Error(replyError.message);
+
+  revalidatePath("/chat");
+  if (projectId) {
+    revalidatePath(`/projects/${projectId}`);
+    revalidatePath("/notes");
+    revalidatePath("/tasks");
+  }
+}
