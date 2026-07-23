@@ -2,6 +2,7 @@ import TopBar from "@/components/TopBar";
 import ChatDrawer from "@/components/chat/ChatDrawer";
 import { createClient } from "@/lib/supabase/server";
 import { sendChatMessage } from "@/lib/chat-actions";
+import { getUserSettings } from "@/lib/settings-actions";
 
 export default async function WorkspaceLayout({
   children,
@@ -12,6 +13,8 @@ export default async function WorkspaceLayout({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  const settings = await getUserSettings();
 
   const { data: chat } = await supabase
     .from("chats")
@@ -29,7 +32,10 @@ export default async function WorkspaceLayout({
     : { data: [] };
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col">
+    <div
+      data-accent={settings.accent_color}
+      className="flex h-full min-h-0 flex-1 flex-col"
+    >
       <TopBar />
       <main className="space-bg flex min-h-0 flex-1 flex-col overflow-y-auto bg-zinc-50">
         {children}

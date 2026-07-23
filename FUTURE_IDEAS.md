@@ -19,3 +19,5 @@ Anything that isn't part of the MVP goes here instead of being built early. Once
 - Mobile app (native)
 
 ## New ideas (add below as they come up)
+- Manual light/dark/system theme override in Settings — needs a real light-mode design pass first, since the current look (glows, nebula) is dark-mode-only by design
+- Make the `.space-bg` nebula colors follow the selected accent color too, not just interactive elements

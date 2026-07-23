@@ -61,6 +61,8 @@ function buildInstructions(context: {
   project: { name: string; description: string | null } | null;
   notes: { title: string | null; content: string | null }[];
   tasks: { title: string; status: string; due_date: string | null }[];
+  globalInstructions: string | null;
+  categoryInstructions: string | null;
 }) {
   let instructions =
     PERSONALITIES[context.mode] +
@@ -88,6 +90,14 @@ function buildInstructions(context: {
     }\n\nNotes in this project:\n${notesList}\n\nTasks in this project:\n${tasksList}\n\nWhen the user asks you to create a task or note without saying otherwise, it belongs to this project.`;
   }
 
+  if (context.globalInstructions) {
+    instructions += `\n\nThe user has told you this about how they want you to behave, in their own words - follow it: ${context.globalInstructions}`;
+  }
+
+  if (context.categoryInstructions) {
+    instructions += `\n\nSpecifically here, they've also said: ${context.categoryInstructions}`;
+  }
+
   return instructions;
 }
 
@@ -112,7 +122,7 @@ async function runTurn(
     .eq("chat_id", chatId)
     .order("created_at", { ascending: true });
 
-  let project: { name: string; description: string | null } | null = null;
+  let project: { name: string; description: string | null; category: string | null } | null = null;
   let notes: { title: string | null; content: string | null }[] = [];
   let tasks: { title: string; status: string; due_date: string | null }[] = [];
 
@@ -120,7 +130,7 @@ async function runTurn(
     const [projectResult, notesResult, tasksResult] = await Promise.all([
       supabase
         .from("projects")
-        .select("name, description")
+        .select("name, description, category")
         .eq("id", projectId)
         .single(),
       supabase.from("notes").select("title, content").eq("project_id", projectId),
@@ -134,7 +144,29 @@ async function runTurn(
     tasks = tasksResult.data ?? [];
   }
 
-  const instructions = buildInstructions({ mode, project, notes, tasks });
+  const { data: settings } = await supabase
+    .from("user_settings")
+    .select("global_instructions, school_instructions, life_instructions, work_instructions")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  const categoryInstructions =
+    project?.category === "school"
+      ? settings?.school_instructions
+      : project?.category === "life"
+        ? settings?.life_instructions
+        : project?.category === "work"
+          ? settings?.work_instructions
+          : null;
+
+  const instructions = buildInstructions({
+    mode,
+    project,
+    notes,
+    tasks,
+    globalInstructions: settings?.global_instructions ?? null,
+    categoryInstructions: categoryInstructions ?? null,
+  });
 
   const input = (history ?? []).map((m) => ({
     role: m.role as "user" | "assistant",

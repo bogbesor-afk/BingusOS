@@ -14,8 +14,19 @@ export default function BingusAISidebar({
   return (
     <aside className="flex w-52 shrink-0 flex-col gap-3 border-r border-black/[.08] pr-3 dark:border-white/[.145]">
       <Link
+        href="/school/bingus-ai?view=prompts"
+        className={`jarvis-tap rounded-md border px-3 py-2 text-center text-xs font-medium transition-colors ${
+          viewingPrompts
+            ? "border-[var(--accent)]/60 text-black dark:text-zinc-50 dark:shadow-[0_0_10px_-4px_var(--accent-glow)]"
+            : "border-black/[.08] text-black hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-50 dark:hover:bg-white/[.06]"
+        }`}
+      >
+        BingusPrompts
+      </Link>
+
+      <Link
         href="/school/bingus-ai"
-        className="jarvis-tap rounded-md border border-black/[.08] px-3 py-2 text-center text-xs font-medium text-black hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-50 dark:hover:bg-[#1a1a1a]"
+        className="jarvis-tap rounded-md border border-black/[.08] px-3 py-2 text-center text-xs font-medium text-black hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-50 dark:hover:bg-white/[.06]"
       >
         + New chat
       </Link>
@@ -27,25 +38,14 @@ export default function BingusAISidebar({
             href={`/school/bingus-ai?chat=${chat.id}`}
             className={`truncate rounded-md px-2.5 py-1.5 text-xs transition-colors ${
               !viewingPrompts && activeChatId === chat.id
-                ? "bg-black/[.06] font-medium text-black dark:bg-white/[.08] dark:text-zinc-50"
-                : "text-zinc-600 hover:bg-black/[.04] dark:text-zinc-400 dark:hover:bg-[#1a1a1a]"
+                ? "bg-black/[.06] font-medium text-black dark:bg-white/[.1] dark:text-zinc-50"
+                : "text-zinc-700 hover:bg-black/[.04] dark:text-zinc-300 dark:hover:bg-white/[.06]"
             }`}
           >
             {chat.title || "New chat"}
           </Link>
         ))}
       </div>
-
-      <Link
-        href="/school/bingus-ai?view=prompts"
-        className={`jarvis-tap rounded-md px-2.5 py-1.5 text-xs transition-colors ${
-          viewingPrompts
-            ? "bg-black/[.06] font-medium text-black dark:bg-white/[.08] dark:text-zinc-50"
-            : "text-zinc-600 hover:bg-black/[.04] dark:text-zinc-400 dark:hover:bg-[#1a1a1a]"
-        }`}
-      >
-        BingusPrompts
-      </Link>
     </aside>
   );
 }

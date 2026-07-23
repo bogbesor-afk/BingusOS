@@ -7,7 +7,6 @@ import {
   useState,
   useTransition,
 } from "react";
-import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 
 type Message = { id: string; role: "user" | "assistant"; content: string };
@@ -19,10 +18,12 @@ export default function ChatPanel({
   initialMessages,
   action,
   fill = false,
+  bare = false,
 }: {
   initialMessages: Message[];
   action: (formData: FormData) => Promise<void>;
   fill?: boolean;
+  bare?: boolean;
 }) {
   const [messages, addOptimisticMessage] = useOptimistic(
     initialMessages,
@@ -80,10 +81,12 @@ export default function ChatPanel({
   }
 
   return (
-    <Card
-      className={`flex flex-col overflow-hidden dark:shadow-[0_0_24px_-8px_var(--accent-glow)] ${
-        fill ? "min-h-0 flex-1" : ""
-      }`}
+    <div
+      className={`flex flex-col overflow-hidden ${
+        bare
+          ? ""
+          : "rounded-xl border border-black/[.08] bg-white dark:border-white/[.145] dark:bg-zinc-950 dark:shadow-[0_0_24px_-8px_var(--accent-glow)]"
+      } ${fill ? "min-h-0 flex-1" : ""}`}
     >
       <div className="flex items-center justify-between border-b border-black/[.08] px-4 py-2 dark:border-white/[.145]">
         <span className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -153,6 +156,6 @@ export default function ChatPanel({
           Send
         </Button>
       </form>
-    </Card>
+    </div>
   );
 }

@@ -17,12 +17,37 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root,
+  [data-accent="pink"] {
     --background: #0a0612;
     --foreground: #f1e9f7;
     --accent: #ff4fa3;
     --accent-2: #b453f0;
     --accent-glow: rgba(255, 79, 163, 0.55);
+  }
+
+  [data-accent="green"] {
+    --background: #04120c;
+    --foreground: #eafff5;
+    --accent: #39ff8f;
+    --accent-2: #10b981;
+    --accent-glow: rgba(57, 255, 143, 0.55);
+  }
+
+  [data-accent="blue"] {
+    --background: #05091a;
+    --foreground: #eaf3ff;
+    --accent: #38bdf8;
+    --accent-2: #6366f1;
+    --accent-glow: rgba(56, 189, 248, 0.55);
+  }
+
+  [data-accent="orange"] {
+    --background: #150a05;
+    --foreground: #fff2ea;
+    --accent: #fb923c;
+    --accent-2: #ef4444;
+    --accent-glow: rgba(251, 146, 60, 0.55);
   }
 }
 

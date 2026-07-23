@@ -77,13 +77,15 @@ We are deliberately building this in phases so the project actually ships instea
 **Fixed structure:** instead of user-created, arbitrarily-named projects, the workspace is organized into three fixed, permanent categories: **School**, **Life**, and **Work**. These are auto-provisioned per user (see `lib/categories.ts`) — not created, edited, or deleted by the user. Everything (notes, tasks) belongs to exactly one of these three, never "unfiled" in normal use.
 
 Current MVP:
-1. **School** has two tools:
-   - **BingusJot** — a single text bar; AI decides note vs. task and files it, scoped to School only (never bleeds into Life/Work)
-   - **CollegeBingus** — a richer dashboard: a visual weekly calendar (tasks placed by due date), an AI-populated to-do list (glowing "orb" cards — tap to complete, it animates away), a grid of manually-added link shortcuts (label + URL + optional picture), and a weekly progress visualization
-2. **Life** and **Work** currently have a working BingusJot-equivalent (jot bar + recent feed) each, scoped to their own category. Their CollegeBingus-equivalents haven't been specified yet — Benjamin will describe those next, one at a time.
-3. **Chat** with an AI assistant (the floating button, reachable from anywhere) that has a personality toggle: calm "classic" vs. crude comedic "unhinged" (style/genre-inspired, not impersonating named real people)
+1. **School** has three tools:
+   - **BingusJot** — just a big centered text bar; AI decides note vs. task and files it, scoped to School only (never bleeds into Life/Work). No history/feed shown here on purpose.
+   - **CollegeBingus** — a richer dashboard: a visual weekly calendar with prev/next navigation (tasks placed by due date, done ones excluded entirely — not crossed out, just gone; click a day for a bigger read-only view), an AI-populated to-do list grouped by subject (glowing "orb" cards — tap to complete, it animates away), a grid of manually-added link shortcuts (label + URL + optional picture)
+   - **BingusAI** — a full ChatGPT-style experience: sidebar with chat history (each conversation auto-titled by AI) + "+ New chat" + a BingusPrompts entry, all sitting on one shared dark panel background
+2. **Life** and **Work** currently have just a jot bar each (no recent feed, matching BingusJot), scoped to their own category. Their CollegeBingus/BingusAI-equivalents haven't been specified yet — Benjamin will describe those next, one at a time.
+3. **Chat** with an AI assistant: the floating button (reachable everywhere except School, where BingusAI replaces it) and BingusAI's sidebar-based chats. Has a personality toggle (calm "classic" vs. crude comedic "unhinged") plus user-customizable instructions via **Settings**.
 4. The AI can **create tasks/notes** directly via tool-calling, whether from chat or a jot bar
 5. **Search** across notes and tasks, linking back into the right category's tool
+6. **Settings** (gear icon in the TopBar, reachable from anywhere): accent color picker (pink/green/blue/orange, applied via `data-accent` on the workspace root, dark mode only) and custom AI instructions — one global "what you want Bingus to know" field plus optional per-category (School/Life/Work) additions, all appended to the system prompt in `lib/chat-actions.ts`
 
 The MVP does **not** try to automate organization beyond what's listed above or proactively suggest anything unprompted — that's V2/V3 (see `FUTURE_IDEAS.md` for the full "AI Chief of Staff" vision this is deliberately not building yet). Goals (manual long-term-goal tracking with linked tasks) and a cross-category Today view were built, then explicitly retracted in this pivot — the `goals` table still exists in the database (migration `0002_goals.sql`) but nothing in the app surfaces it anymore.
 
@@ -123,6 +125,10 @@ The app should feel:
 **BingusAI became a real ChatGPT-style app (current):** originally a single School-wide conversation with subject pills (General/Math/Science). Benjamin wanted a proper chat-history sidebar instead — "New chat" creates its own row in `chats` with an AI-generated title (`sendMessageToChat` in `lib/chat-actions.ts` titles it after the first exchange), the sidebar lists past chats by title, and BingusPrompts moved from being its own School-level tab to a sidebar item within BingusAI (`?view=prompts` instead of a route). The `chats.subject` column is no longer used for chat identity (kept, unused) — `tasks.subject` still drives the grouped To Do list, that's unrelated and unaffected.
 
 **Full-page scroll → internal-panel scroll (current):** the message list wasn't scrolling internally — the whole page grew instead. Root cause: `body` was `min-h-full` (allowed to grow past the viewport) and intermediate flex containers lacked `min-h-0`, so a flex child's natural `min-height: auto` let it grow instead of respecting its parent's bounded height. Fixed the whole chain: `body` is now `h-full overflow-hidden`, the workspace `<main>` is `overflow-y-auto` (so normal pages still scroll the page as before), and every flex-col wrapper between `<main>` and BingusAI's message list has `min-h-0` so BingusAI's chat area gets a real bounded height and scrolls internally instead.
+
+**Accent color is now user-selectable (Settings):** `--accent`/`--accent-2`/`--accent-glow` are set per `data-accent` value on the workspace root (`app/globals.css`), picked from Settings. The `.space-bg` nebula background (the pink/purple/red blobs) is intentionally left as a fixed ambient backdrop regardless of accent choice — only the functional glow/highlight color changes. Revisit if a fully-matching background ever matters more than it does now.
+
+**Light mode note:** the whole design system (glows, nebula, accent colors) is dark-mode-only by deliberate choice — light mode intentionally stays plain/undesigned. A manual light/dark/system override (which Benjamin asked about as a "basic ChatGPT setting") was left out of Settings for now, since building it properly would mean either designing a real light theme or living with a toggle that exposes an unfinished one — flagged in `FUTURE_IDEAS.md` rather than half-built.
 
 ---
 
@@ -167,7 +173,10 @@ Not set up yet. Local git only for now (`git init` has been run, default branch 
 **chat_messages** — one row per message in a chat
 - `id`, `chat_id`, `role` ('user' / 'assistant'), `content`, `created_at`
 
-Migrations live in `supabase/migrations/` and are applied manually by Benjamin via the Supabase SQL Editor (Claude Code doesn't have DDL permissions, only the app's anon key). **`0003_categories_and_shortcuts.sql` has not been run yet as of this pivot** — the app will error on category pages until it is.
+**user_settings** — one row per user (added in `0007_user_settings.sql`)
+- `user_id` (primary key), `accent_color` ('pink' default / 'green' / 'blue' / 'orange'), `global_instructions` (nullable — applies to every AI conversation), `school_instructions`, `life_instructions`, `work_instructions` (nullable, each layered on top of the global one when chatting in that category), `updated_at`
+
+Migrations live in `supabase/migrations/` and are applied manually by Benjamin via the Supabase SQL Editor (Claude Code doesn't have DDL permissions, only the app's anon key). All of `0003` through `0007` need to be run for the app to work correctly as of this point.
 
 ---
 
@@ -192,22 +201,25 @@ app/
     life/page.tsx                   → Just the jot bar, scoped to Life (CollegeBingus-equivalent not yet specified)
     work/page.tsx                   → Just the jot bar, scoped to Work (CollegeBingus-equivalent not yet specified)
     search/page.tsx                 → Search across notes/tasks, links back into the right category's tool
+    settings/page.tsx                → Accent color + custom AI instructions (global and per-category)
 lib/
   categories.ts                     → Category type + getOrCreateCategoryProject (auto-provisions the 3 fixed projects)
   supabase/client.ts, server.ts, proxy.ts   → Supabase connections (browser, server, session-refresh)
   openai.ts                          → Shared OpenAI client + model name
-  chat-actions.ts                    → sendChatMessage(projectId, subject, formData) Server Action, handles the classic/unhinged toggle. Floating drawer always passes subject=null; BingusAI passes the selected subject (or null for its "General" thread)
+  chat-actions.ts                    → sendChatMessage (floating drawer, one per user) / sendMessageToChat (BingusAI, explicit chat id + auto-titling) / createChat. Shared runTurn() pulls in user_settings' global + per-category instructions
   jot-actions.ts                     → categoryCapture Server Action: AI classifies free text into a note or task, scoped to a fixed category; for School it also infers a `subject` for tasks
   shortcuts-actions.ts                → createShortcut / deleteShortcut for CollegeBingus's link tiles
+  settings-actions.ts                  → getUserSettings / updateAccentColor / updateInstructions
   tasks-actions.ts                    → toggleTaskStatus / deleteTask only — no manual create/update, tasks only come from AI capture
 components/
-  TopBar.tsx, TopNav.tsx              → Transparent/blurred top bar; TopNav is the icon-based Home/School/Life/Work switcher
+  TopBar.tsx, TopNav.tsx              → Transparent/blurred top bar (+ gear icon → /settings); TopNav is the icon-based Home/School/Life/Work switcher
   ui/Button.tsx, Card.tsx, Modal.tsx, Tabs.tsx, ProgressTube.tsx   → Reusable building blocks
   home/HomeHub.tsx                     → The Home screen (title/quote/3 bars)
   jot/JotBar.tsx                       → Reusable capture bar, parameterized by category — used by BingusJot, Life, Work
-  chat/ChatPanel.tsx, ChatDrawer.tsx    → Chat UI (textarea input, Cmd/Ctrl+Enter to send, classic/unhinged toggle). ChatDrawer renders nothing on any /school/* route — BingusAI replaces it there
+  chat/ChatPanel.tsx, ChatDrawer.tsx    → Chat UI (textarea, Enter to send/Shift+Enter for newline, classic/unhinged toggle, optional `bare` prop to drop its own card chrome). ChatDrawer renders nothing on any /school/* route — BingusAI replaces it there
   tasks/TaskOrbCard.tsx                 → Reusable glowing task card (tap to complete, animates away)
-  school/                                → WeeklyCalendar (click a day for a bigger read-only view), CollegeTodo, ShortcutsGrid, ShortcutFormModal, PromptLibrary (BingusPrompts), BingusAISidebar (chat history)
+  settings/SettingsForm.tsx             → Accent swatches + instructions form
+  school/                                → WeeklyCalendar (click a day for a bigger read-only view), CollegeTodo, ShortcutsGrid, ShortcutFormModal, PromptLibrary (BingusPrompts), BingusAISidebar (chat history, sits on one shared dark panel with the chat itself)
 ```
 
 This will keep evolving — treat it as a snapshot, not a fixed contract.
