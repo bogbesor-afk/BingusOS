@@ -86,7 +86,7 @@ export default function ChatPanel({
       }`}
     >
       <div className="flex items-center justify-between border-b border-black/[.08] px-4 py-2 dark:border-white/[.145]">
-        <span className="text-xs text-zinc-500 dark:text-zinc-500">
+        <span className="text-xs text-zinc-500 dark:text-zinc-400">
           {mode === "classic" ? "BingusOS — classic" : "BingusOS — unhinged"}
         </span>
         <button
@@ -103,7 +103,7 @@ export default function ChatPanel({
         }`}
       >
         {messages.length === 0 && (
-          <p className="text-sm text-zinc-500 dark:text-zinc-500">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
             Say something to get started.
           </p>
         )}

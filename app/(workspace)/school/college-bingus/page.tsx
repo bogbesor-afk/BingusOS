@@ -3,7 +3,7 @@ import { getOrCreateCategoryProject } from "@/lib/categories";
 import WeeklyCalendar from "@/components/school/WeeklyCalendar";
 import CollegeTodo from "@/components/school/CollegeTodo";
 import ShortcutsGrid from "@/components/school/ShortcutsGrid";
-import ProgressBars from "@/components/school/ProgressBars";
+import SchoolSubjects from "@/components/school/SchoolSubjects";
 
 function currentWeekDates(): string[] {
   const now = new Date();
@@ -28,7 +28,7 @@ export default async function CollegeBingusPage() {
   const projectId = await getOrCreateCategoryProject(supabase, user!.id, "school");
   const weekDates = currentWeekDates();
 
-  const [{ data: weekTasks }, { data: openTasks }, { data: shortcuts }] =
+  const [{ data: weekTasks }, { data: openTasks }, { data: shortcuts }, { data: subjectRows }] =
     await Promise.all([
       supabase
         .from("tasks")
@@ -47,6 +47,10 @@ export default async function CollegeBingusPage() {
         .select("id, label, url, image_url")
         .eq("category", "school")
         .order("created_at"),
+      supabase
+        .from("school_subjects")
+        .select("slot, name, focus_note")
+        .eq("user_id", user!.id),
     ]);
 
   const tasksByDate: Record<string, typeof weekTasks> = {};
@@ -55,18 +59,21 @@ export default async function CollegeBingusPage() {
     (tasksByDate[task.due_date] ??= []).push(task);
   }
 
-  const dayStats = weekDates.map((date) => {
-    const dayTasks = tasksByDate[date] ?? [];
+  const subjectsBySlot = new Map((subjectRows ?? []).map((s) => [s.slot, s]));
+  const subjects = Array.from({ length: 6 }, (_, i) => {
+    const slot = i + 1;
+    const existing = subjectsBySlot.get(slot);
     return {
-      total: dayTasks.length,
-      done: dayTasks.filter((t) => t.status === "done").length,
+      slot,
+      name: existing?.name ?? "",
+      focus_note: existing?.focus_note ?? null,
     };
   });
 
   return (
     <div className="flex flex-1 flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-500">
+        <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
           This week
         </h2>
         <WeeklyCalendar weekDates={weekDates} tasksByDate={tasksByDate as never} />
@@ -74,20 +81,25 @@ export default async function CollegeBingusPage() {
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-3 lg:col-span-2">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-500">
+          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
             To do
           </h2>
           <CollegeTodo tasks={openTasks ?? []} />
         </div>
         <div className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-500">
+          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
             Quick links
           </h2>
           <ShortcutsGrid shortcuts={shortcuts ?? []} />
         </div>
       </section>
 
-      <ProgressBars dayStats={dayStats} />
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
+          Subjects
+        </h2>
+        <SchoolSubjects subjects={subjects} />
+      </section>
     </div>
   );
 }

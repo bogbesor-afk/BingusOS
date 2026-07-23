@@ -85,7 +85,7 @@ export default async function SearchPage({
 
       {notes.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-500">
+          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
             Notes
           </h2>
           <div className="flex flex-col gap-2">
@@ -112,7 +112,7 @@ export default async function SearchPage({
 
       {tasks.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-500">
+          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
             Tasks
           </h2>
           <div className="flex flex-col gap-2">

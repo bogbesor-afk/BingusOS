@@ -17,6 +17,7 @@ export default function SchoolLayout({
           tabs={[
             { href: "/school/bingus-jot", label: "BingusJot" },
             { href: "/school/college-bingus", label: "CollegeBingus" },
+            { href: "/school/bingus-ai", label: "BingusAI" },
           ]}
         />
       </div>

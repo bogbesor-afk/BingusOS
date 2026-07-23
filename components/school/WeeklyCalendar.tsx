@@ -25,7 +25,7 @@ export default function WeeklyCalendar({
                 : "border-black/[.08] dark:border-white/[.145]"
             }`}
           >
-            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-500">
+            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               {DAY_LABELS[i]} {date.slice(5)}
             </span>
             {dayTasks.map((task) => (

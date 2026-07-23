@@ -22,7 +22,7 @@ export default function ProgressTube({
           }}
         />
       </div>
-      <p className="text-xs text-zinc-500 dark:text-zinc-500">
+      <p className="text-xs text-zinc-500 dark:text-zinc-400">
         {label ?? `${done}/${total} done`} · {pct}%
       </p>
     </div>

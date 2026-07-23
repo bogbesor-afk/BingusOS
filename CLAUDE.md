@@ -153,6 +153,9 @@ Not set up yet. Local git only for now (`git init` has been run, default branch 
 **link_shortcuts** — one row per manually-added link tile in CollegeBingus (added in `0003_categories_and_shortcuts.sql`)
 - `id`, `user_id`, `category`, `label`, `url`, `image_url` (nullable — falls back to a colored initial), `created_at`
 
+**school_subjects** — the 6 editable subject boxes in CollegeBingus (added in `0004_school_subjects.sql`)
+- `id`, `user_id`, `slot` (1–6, unique per user — always exactly 6 rows, upserted by slot, never created/deleted by the user), `name`, `focus_note` (nullable), `created_at`
+
 **goals** — unused, kept in the database from a retracted feature (added in `0002_goals.sql`); nothing in the app writes to or reads from it anymore
 
 **chats** — one row per chat conversation
@@ -177,20 +180,25 @@ app/
     layout.tsx                      → TopBar + floating ChatDrawer (general assistant), shared by everything below
     dashboard/page.tsx              → Home: title, rotating corny quote, 3 glowing bars (School/Life/Work) — purely navigational
     school/
-      layout.tsx                    → "School" header + BingusJot/CollegeBingus tabs
+      layout.tsx                    → "School" header + BingusJot/CollegeBingus/BingusAI tabs
       page.tsx                      → Redirects to bingus-jot
-      bingus-jot/page.tsx           → Jot bar + recent-jots feed, scoped to School only
-      college-bingus/page.tsx       → Weekly calendar + AI to-do (orb cards) + link shortcuts + weekly progress bars
-    life/page.tsx                   → Jot bar + recent feed, scoped to Life (CollegeBingus-equivalent not yet specified)
-    work/page.tsx                   → Jot bar + recent feed, scoped to Work (CollegeBingus-equivalent not yet specified)
+      bingus-jot/page.tsx           → Just the jot bar, scoped to School only (no history/recent feed — Benjamin didn't want that)
+      college-bingus/page.tsx       → Weekly calendar + AI to-do (orb cards) + link shortcuts + 6 editable subject boxes
+      bingus-ai/
+        layout.tsx                  → Chat / BingusPrompts sub-tabs
+        page.tsx                    → Full-height ChatGPT-style chat, scoped to School
+        prompts/page.tsx            → BingusPrompts: description + copy-paste prompt cards (list is empty until Benjamin supplies prompts)
+    life/page.tsx                   → Just the jot bar, scoped to Life (CollegeBingus-equivalent not yet specified)
+    work/page.tsx                   → Just the jot bar, scoped to Work (CollegeBingus-equivalent not yet specified)
     search/page.tsx                 → Search across notes/tasks, links back into the right category's tool
 lib/
   categories.ts                     → Category type + getOrCreateCategoryProject (auto-provisions the 3 fixed projects)
   supabase/client.ts, server.ts, proxy.ts   → Supabase connections (browser, server, session-refresh)
   openai.ts                          → Shared OpenAI client + model name
-  chat-actions.ts                    → sendChatMessage Server Action (the floating drawer), handles the classic/unhinged personality toggle
+  chat-actions.ts                    → sendChatMessage Server Action (floating drawer + BingusAI), handles the classic/unhinged personality toggle
   jot-actions.ts                     → categoryCapture Server Action: AI classifies free text into a note or task, scoped to a fixed category (no project-guessing needed)
   shortcuts-actions.ts                → createShortcut / deleteShortcut for CollegeBingus's link tiles
+  subjects-actions.ts                  → updateSubject: upserts one of the 6 fixed subject-box slots (school_subjects table)
   tasks-actions.ts                    → toggleTaskStatus / deleteTask only — no manual create/update, tasks only come from AI capture
 components/
   TopBar.tsx, TopNav.tsx              → Transparent/blurred top bar; TopNav is the icon-based Home/School/Life/Work switcher

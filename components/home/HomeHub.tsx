@@ -52,7 +52,7 @@ export default function HomeHub() {
               <span className="text-lg font-semibold text-black dark:text-zinc-50">
                 {category.label}
               </span>
-              <p className="text-xs text-zinc-500 dark:text-zinc-500">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 {category.desc}
               </p>
             </div>

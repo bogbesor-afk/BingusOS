@@ -65,7 +65,7 @@ export default function ShortcutsGrid({
 
       <button
         onClick={() => setAdding(true)}
-        className="jarvis-tap flex flex-col items-center gap-1.5 rounded-lg p-2 text-center text-zinc-500 dark:text-zinc-500"
+        className="jarvis-tap flex flex-col items-center gap-1.5 rounded-lg p-2 text-center text-zinc-500 dark:text-zinc-400"
       >
         <div className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-black/[.15] dark:border-white/[.2]">
           +

@@ -10,10 +10,18 @@ export default function Tabs({
 }) {
   const pathname = usePathname();
 
+  // If more than one tab's href matches the current path (e.g. a parent tab
+  // whose href is a prefix of a sibling's), only the longest (most specific)
+  // match should light up.
+  const matching = tabs.filter(
+    (tab) => pathname === tab.href || pathname.startsWith(`${tab.href}/`)
+  );
+  const bestMatch = matching.sort((a, b) => b.href.length - a.href.length)[0];
+
   return (
     <nav className="flex gap-1 border-b border-black/[.08] px-6 dark:border-white/[.145]">
       {tabs.map((tab) => {
-        const active = pathname === tab.href;
+        const active = tab.href === bestMatch?.href;
         return (
           <Link
             key={tab.href}
@@ -21,7 +29,7 @@ export default function Tabs({
             className={`relative px-3 py-3 text-sm transition-colors ${
               active
                 ? "font-medium text-black dark:text-zinc-50"
-                : "text-zinc-500 hover:text-black dark:text-zinc-500 dark:hover:text-zinc-300"
+                : "text-zinc-500 hover:text-black dark:text-zinc-400 dark:hover:text-zinc-300"
             }`}
           >
             {tab.label}
