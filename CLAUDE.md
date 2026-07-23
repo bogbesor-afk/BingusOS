@@ -148,18 +148,17 @@ Not set up yet. Local git only for now (`git init` has been run, default branch 
 - `id`, `user_id`, `project_id` (references a category's project row), `title`, `content`, `created_at`, `updated_at`
 
 **tasks** — one row per task
-- `id`, `user_id`, `project_id`, `goal_id` (nullable, unused since the Goals retraction), `title`, `status` ('todo' / 'in_progress' / 'done'), `due_date` (nullable), `created_at`
+- `id`, `user_id`, `project_id`, `goal_id` (nullable, unused since the Goals retraction), `title`, `status` ('todo' / 'in_progress' / 'done'), `due_date` (nullable), `subject` (nullable text, added in `0005_task_and_chat_subjects.sql` — AI-inferred, e.g. "Math", drives the grouped To Do list and BingusAI's per-subject chats), `created_at`
 
 **link_shortcuts** — one row per manually-added link tile in CollegeBingus (added in `0003_categories_and_shortcuts.sql`)
 - `id`, `user_id`, `category`, `label`, `url`, `image_url` (nullable — falls back to a colored initial), `created_at`
 
-**school_subjects** — the 6 editable subject boxes in CollegeBingus (added in `0004_school_subjects.sql`)
-- `id`, `user_id`, `slot` (1–6, unique per user — always exactly 6 rows, upserted by slot, never created/deleted by the user), `name`, `focus_note` (nullable), `created_at`
-
 **goals** — unused, kept in the database from a retracted feature (added in `0002_goals.sql`); nothing in the app writes to or reads from it anymore
 
+**school_subjects** — unused, kept from a retracted feature (added in `0004_school_subjects.sql`, manually-edited subject boxes). Benjamin said he didn't see a use for it — replaced by AI-inferred `subject` on tasks instead, which needs no manual upkeep.
+
 **chats** — one row per chat conversation
-- `id`, `user_id`, `project_id` (nullable — the floating drawer's general chat has no category), `created_at`
+- `id`, `user_id`, `project_id` (nullable — the floating drawer's general chat has no category), `subject` (nullable, added in `0005_task_and_chat_subjects.sql` — lets BingusAI have separate threads per subject, e.g. Math vs. Science vs. General), `created_at`
 
 **chat_messages** — one row per message in a chat
 - `id`, `chat_id`, `role` ('user' / 'assistant'), `content`, `created_at`
@@ -183,7 +182,7 @@ app/
       layout.tsx                    → "School" header + BingusJot/CollegeBingus/BingusAI tabs
       page.tsx                      → Redirects to bingus-jot
       bingus-jot/page.tsx           → Just the jot bar, scoped to School only (no history/recent feed — Benjamin didn't want that)
-      college-bingus/page.tsx       → Weekly calendar + AI to-do (orb cards) + link shortcuts + 6 editable subject boxes
+      college-bingus/page.tsx       → Weekly calendar (prev/next week arrows via ?week=N) + AI to-do grouped by subject + link shortcuts
       bingus-ai/
         layout.tsx                  → Chat / BingusPrompts sub-tabs
         page.tsx                    → Full-height ChatGPT-style chat, scoped to School
@@ -195,19 +194,18 @@ lib/
   categories.ts                     → Category type + getOrCreateCategoryProject (auto-provisions the 3 fixed projects)
   supabase/client.ts, server.ts, proxy.ts   → Supabase connections (browser, server, session-refresh)
   openai.ts                          → Shared OpenAI client + model name
-  chat-actions.ts                    → sendChatMessage Server Action (floating drawer + BingusAI), handles the classic/unhinged personality toggle
-  jot-actions.ts                     → categoryCapture Server Action: AI classifies free text into a note or task, scoped to a fixed category (no project-guessing needed)
+  chat-actions.ts                    → sendChatMessage(projectId, subject, formData) Server Action, handles the classic/unhinged toggle. Floating drawer always passes subject=null; BingusAI passes the selected subject (or null for its "General" thread)
+  jot-actions.ts                     → categoryCapture Server Action: AI classifies free text into a note or task, scoped to a fixed category; for School it also infers a `subject` for tasks
   shortcuts-actions.ts                → createShortcut / deleteShortcut for CollegeBingus's link tiles
-  subjects-actions.ts                  → updateSubject: upserts one of the 6 fixed subject-box slots (school_subjects table)
   tasks-actions.ts                    → toggleTaskStatus / deleteTask only — no manual create/update, tasks only come from AI capture
 components/
   TopBar.tsx, TopNav.tsx              → Transparent/blurred top bar; TopNav is the icon-based Home/School/Life/Work switcher
   ui/Button.tsx, Card.tsx, Modal.tsx, Tabs.tsx, ProgressTube.tsx   → Reusable building blocks
   home/HomeHub.tsx                     → The Home screen (title/quote/3 bars)
   jot/JotBar.tsx                       → Reusable capture bar, parameterized by category — used by BingusJot, Life, Work
-  chat/ChatPanel.tsx, ChatDrawer.tsx    → Chat UI (textarea input, Cmd/Ctrl+Enter to send, classic/unhinged toggle)
+  chat/ChatPanel.tsx, ChatDrawer.tsx    → Chat UI (textarea input, Cmd/Ctrl+Enter to send, classic/unhinged toggle). ChatDrawer renders nothing on any /school/* route — BingusAI replaces it there
   tasks/TaskOrbCard.tsx                 → Reusable glowing task card (tap to complete, animates away)
-  school/                                → WeeklyCalendar, CollegeTodo, ShortcutsGrid, ShortcutFormModal, ProgressBars
+  school/                                → WeeklyCalendar, CollegeTodo, ShortcutsGrid, ShortcutFormModal, PromptLibrary (BingusPrompts)
 ```
 
 This will keep evolving — treat it as a snapshot, not a fixed contract.

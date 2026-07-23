@@ -36,7 +36,7 @@ export default async function WorkspaceLayout({
       </main>
       <ChatDrawer
         initialMessages={messages ?? []}
-        action={sendChatMessage.bind(null, null)}
+        action={sendChatMessage.bind(null, null, null)}
       />
     </div>
   );

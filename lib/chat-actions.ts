@@ -17,8 +17,13 @@ const tools = [
           type: ["string", "null"],
           description: "Due date in YYYY-MM-DD format, or null if not mentioned.",
         },
+        subject: {
+          type: ["string", "null"],
+          description:
+            "The school subject this task belongs to (e.g. Math, English, Science), or null if not school-related or unclear.",
+        },
       },
-      required: ["title", "due_date"],
+      required: ["title", "due_date", "subject"],
       additionalProperties: false,
     },
     strict: true,
@@ -43,19 +48,23 @@ const tools = [
   },
 ];
 
-async function getOrCreateChat(userId: string, projectId: string | null) {
+async function getOrCreateChat(
+  userId: string,
+  projectId: string | null,
+  subject: string | null
+) {
   const supabase = await createClient();
 
-  const base = supabase.from("chats").select("id").eq("user_id", userId);
-  const { data: existing } = await (
-    projectId ? base.eq("project_id", projectId) : base.is("project_id", null)
-  ).maybeSingle();
+  let query = supabase.from("chats").select("id").eq("user_id", userId);
+  query = projectId ? query.eq("project_id", projectId) : query.is("project_id", null);
+  query = subject ? query.eq("subject", subject) : query.is("subject", null);
+  const { data: existing } = await query.maybeSingle();
 
   if (existing) return existing.id;
 
   const { data: created, error } = await supabase
     .from("chats")
-    .insert({ user_id: userId, project_id: projectId })
+    .insert({ user_id: userId, project_id: projectId, subject })
     .select("id")
     .single();
 
@@ -73,6 +82,7 @@ const PERSONALITIES: Record<"classic" | "unhinged", string> = {
 function buildInstructions(context: {
   mode: "classic" | "unhinged";
   project: { name: string; description: string | null } | null;
+  subject: string | null;
   notes: { title: string | null; content: string | null }[];
   tasks: { title: string; status: string; due_date: string | null }[];
 }) {
@@ -100,6 +110,10 @@ function buildInstructions(context: {
     instructions += `\n\nCurrent project: "${context.project.name}"${
       context.project.description ? ` - ${context.project.description}` : ""
     }\n\nNotes in this project:\n${notesList}\n\nTasks in this project:\n${tasksList}\n\nWhen the user asks you to create a task or note without saying otherwise, it belongs to this project.`;
+
+    if (context.subject) {
+      instructions += `\n\nThis conversation is specifically about the subject "${context.subject}". When creating a task without the user specifying a different subject, use "${context.subject}".`;
+    }
   }
 
   return instructions;
@@ -107,6 +121,7 @@ function buildInstructions(context: {
 
 export async function sendChatMessage(
   projectId: string | null,
+  subject: string | null,
   formData: FormData
 ) {
   const supabase = await createClient();
@@ -120,7 +135,7 @@ export async function sendChatMessage(
 
   const mode = formData.get("mode") === "unhinged" ? "unhinged" : "classic";
 
-  const chatId = await getOrCreateChat(user.id, projectId);
+  const chatId = await getOrCreateChat(user.id, projectId, subject);
 
   const { error: insertError } = await supabase.from("chat_messages").insert({
     chat_id: chatId,
@@ -157,7 +172,7 @@ export async function sendChatMessage(
     tasks = tasksResult.data ?? [];
   }
 
-  const instructions = buildInstructions({ mode, project, notes, tasks });
+  const instructions = buildInstructions({ mode, project, subject, notes, tasks });
 
   const input = (history ?? []).map((m) => ({
     role: m.role as "user" | "assistant",
@@ -188,6 +203,7 @@ export async function sendChatMessage(
           project_id: projectId,
           title: args.title,
           due_date: args.due_date || null,
+          subject: subject || args.subject || null,
         });
         result = error ? `Failed: ${error.message}` : "Task created.";
       } else if (call.name === "create_note") {
@@ -227,10 +243,11 @@ export async function sendChatMessage(
   });
   if (replyError) throw new Error(replyError.message);
 
-  // The floating chat isn't tied to a specific School/Life/Work page, so
-  // revalidate everywhere its tool calls could have created a task/note.
+  // Not tied to a specific page, so revalidate everywhere its tool calls
+  // could have created a task/note.
   revalidatePath("/school/bingus-jot");
   revalidatePath("/school/college-bingus");
+  revalidatePath("/school/bingus-ai");
   revalidatePath("/life");
   revalidatePath("/work");
   revalidatePath("/search");

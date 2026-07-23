@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import ChatPanel from "@/components/chat/ChatPanel";
 
 type Message = { id: string; role: "user" | "assistant"; content: string };
@@ -13,6 +14,10 @@ export default function ChatDrawer({
   action: (formData: FormData) => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  // BingusAI (inside School) is the full chat experience there instead.
+  if (pathname.startsWith("/school")) return null;
 
   return (
     <>
