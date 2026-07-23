@@ -29,14 +29,14 @@ export default async function WorkspaceLayout({
     : { data: [] };
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
       <TopBar />
-      <main className="space-bg flex flex-1 flex-col bg-zinc-50">
+      <main className="space-bg flex min-h-0 flex-1 flex-col overflow-y-auto bg-zinc-50">
         {children}
       </main>
       <ChatDrawer
         initialMessages={messages ?? []}
-        action={sendChatMessage.bind(null, null, null)}
+        action={sendChatMessage.bind(null, null)}
       />
     </div>
   );

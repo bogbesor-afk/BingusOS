@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { openai, CHAT_MODEL } from "@/lib/openai";
 import { revalidatePath } from "next/cache";
 
@@ -48,30 +49,6 @@ const tools = [
   },
 ];
 
-async function getOrCreateChat(
-  userId: string,
-  projectId: string | null,
-  subject: string | null
-) {
-  const supabase = await createClient();
-
-  let query = supabase.from("chats").select("id").eq("user_id", userId);
-  query = projectId ? query.eq("project_id", projectId) : query.is("project_id", null);
-  query = subject ? query.eq("subject", subject) : query.is("subject", null);
-  const { data: existing } = await query.maybeSingle();
-
-  if (existing) return existing.id;
-
-  const { data: created, error } = await supabase
-    .from("chats")
-    .insert({ user_id: userId, project_id: projectId, subject })
-    .select("id")
-    .single();
-
-  if (error) throw new Error(error.message);
-  return created.id;
-}
-
 const PERSONALITIES: Record<"classic" | "unhinged", string> = {
   classic:
     "You are the AI assistant inside BingusOS, a personal workspace app for organizing projects, notes, and tasks. Talk with a witty, sarcastic, Rick-and-Morty-esque energy - clever one-liners are welcome - but never let the jokes get in the way of actually being useful. Keep responses reasonably concise.",
@@ -82,7 +59,6 @@ const PERSONALITIES: Record<"classic" | "unhinged", string> = {
 function buildInstructions(context: {
   mode: "classic" | "unhinged";
   project: { name: string; description: string | null } | null;
-  subject: string | null;
   notes: { title: string | null; content: string | null }[];
   tasks: { title: string; status: string; due_date: string | null }[];
 }) {
@@ -110,33 +86,19 @@ function buildInstructions(context: {
     instructions += `\n\nCurrent project: "${context.project.name}"${
       context.project.description ? ` - ${context.project.description}` : ""
     }\n\nNotes in this project:\n${notesList}\n\nTasks in this project:\n${tasksList}\n\nWhen the user asks you to create a task or note without saying otherwise, it belongs to this project.`;
-
-    if (context.subject) {
-      instructions += `\n\nThis conversation is specifically about the subject "${context.subject}". When creating a task without the user specifying a different subject, use "${context.subject}".`;
-    }
   }
 
   return instructions;
 }
 
-export async function sendChatMessage(
+async function runTurn(
+  supabase: SupabaseClient,
+  userId: string,
+  chatId: string,
   projectId: string | null,
-  subject: string | null,
-  formData: FormData
+  mode: "classic" | "unhinged",
+  text: string
 ) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
-
-  const text = (formData.get("message") as string)?.trim();
-  if (!text) return;
-
-  const mode = formData.get("mode") === "unhinged" ? "unhinged" : "classic";
-
-  const chatId = await getOrCreateChat(user.id, projectId, subject);
-
   const { error: insertError } = await supabase.from("chat_messages").insert({
     chat_id: chatId,
     role: "user",
@@ -172,7 +134,7 @@ export async function sendChatMessage(
     tasks = tasksResult.data ?? [];
   }
 
-  const instructions = buildInstructions({ mode, project, subject, notes, tasks });
+  const instructions = buildInstructions({ mode, project, notes, tasks });
 
   const input = (history ?? []).map((m) => ({
     role: m.role as "user" | "assistant",
@@ -199,16 +161,16 @@ export async function sendChatMessage(
 
       if (call.name === "create_task") {
         const { error } = await supabase.from("tasks").insert({
-          user_id: user.id,
+          user_id: userId,
           project_id: projectId,
           title: args.title,
           due_date: args.due_date || null,
-          subject: subject || args.subject || null,
+          subject: args.subject || null,
         });
         result = error ? `Failed: ${error.message}` : "Task created.";
       } else if (call.name === "create_note") {
         const { error } = await supabase.from("notes").insert({
-          user_id: user.id,
+          user_id: userId,
           project_id: projectId,
           title: args.title || null,
           content: args.content,
@@ -236,19 +198,110 @@ export async function sendChatMessage(
     });
   }
 
+  const replyText = response.output_text || "(no response)";
+
   const { error: replyError } = await supabase.from("chat_messages").insert({
     chat_id: chatId,
     role: "assistant",
-    content: response.output_text || "(no response)",
+    content: replyText,
   });
   if (replyError) throw new Error(replyError.message);
 
-  // Not tied to a specific page, so revalidate everywhere its tool calls
-  // could have created a task/note.
+  return replyText;
+}
+
+function revalidateSchoolAndSearch() {
   revalidatePath("/school/bingus-jot");
   revalidatePath("/school/college-bingus");
   revalidatePath("/school/bingus-ai");
   revalidatePath("/life");
   revalidatePath("/work");
   revalidatePath("/search");
+}
+
+// Used by the floating chat drawer (general assistant, not tied to a
+// category). There's exactly one of these per user.
+export async function sendChatMessage(projectId: string | null, formData: FormData) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+
+  const text = (formData.get("message") as string)?.trim();
+  if (!text) return;
+
+  const mode = formData.get("mode") === "unhinged" ? "unhinged" : "classic";
+
+  const base = supabase.from("chats").select("id").eq("user_id", user.id);
+  const { data: existing } = await (
+    projectId ? base.eq("project_id", projectId) : base.is("project_id", null)
+  ).maybeSingle();
+
+  let chatId = existing?.id;
+  if (!chatId) {
+    const { data: created, error } = await supabase
+      .from("chats")
+      .insert({ user_id: user.id, project_id: projectId })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+    chatId = created.id;
+  }
+
+  await runTurn(supabase, user.id, chatId, projectId, mode, text);
+  revalidateSchoolAndSearch();
+}
+
+// Used by BingusAI's chat-history sidebar: each conversation is its own
+// row, created explicitly via createChat before the first message.
+export async function sendMessageToChat(chatId: string, formData: FormData) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+
+  const text = (formData.get("message") as string)?.trim();
+  if (!text) return;
+
+  const mode = formData.get("mode") === "unhinged" ? "unhinged" : "classic";
+
+  const { data: chatRow } = await supabase
+    .from("chats")
+    .select("project_id, title")
+    .eq("id", chatId)
+    .single();
+
+  await runTurn(supabase, user.id, chatId, chatRow?.project_id ?? null, mode, text);
+
+  if (!chatRow?.title) {
+    const titleResponse = await openai.responses.create({
+      model: CHAT_MODEL,
+      instructions:
+        "Generate a short 4-6 word title summarizing the topic of this message. Reply with ONLY the title text - no quotes, no punctuation at the end.",
+      input: [{ role: "user", content: text }],
+    });
+    const title = titleResponse.output_text.trim().slice(0, 60) || "New chat";
+    await supabase.from("chats").update({ title }).eq("id", chatId);
+  }
+
+  revalidatePath("/school/bingus-ai");
+}
+
+export async function createChat(projectId: string) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+
+  const { data: created, error } = await supabase
+    .from("chats")
+    .insert({ user_id: user.id, project_id: projectId })
+    .select("id")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return created.id as string;
 }

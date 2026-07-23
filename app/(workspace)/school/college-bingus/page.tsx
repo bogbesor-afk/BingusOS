@@ -41,6 +41,7 @@ export default async function CollegeBingusPage({
         .from("tasks")
         .select("id, title, status, due_date")
         .eq("project_id", projectId)
+        .neq("status", "done")
         .gte("due_date", weekDates[0])
         .lte("due_date", weekDates[6]),
       supabase
@@ -110,7 +111,7 @@ export default async function CollegeBingusPage({
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
+          <h2 className="text-lg font-semibold text-black dark:text-white">
             To do
           </h2>
           {subjectGroups.length === 0 ? (

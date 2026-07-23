@@ -118,7 +118,11 @@ The app should feel:
 
 **Layout update — sidebar → Dashboard hub → fixed School/Life/Work categories (current):** the fixed left sidebar was replaced with a Dashboard hub of glowing project tiles, which then got crowded once Goals and Today were stacked onto it, which were split into their own pages — and then the whole "user-created projects + goals" model was retracted in favor of three fixed categories (see MVP Scope above). The Home page (`/dashboard`) is now purely navigational: the "BingusOS" title, a rotating corny motivational quote, and three big glowing bars (School/Life/Work). `components/TopNav.tsx` provides the same category navigation as icon links in the top bar, so you can jump between categories without returning Home first. Tasks render as glowing "orb" cards (`components/tasks/TaskOrbCard.tsx`) rather than plain rows — tap to complete, it animates out (`.orb-warp-out`) and is excluded from future fetches, i.e. it visually "disappears" once done.
 
-**Chat UI fixes (from real usage feedback):** the message box was a single-line `<input>` that only scrolled sideways on long messages, and the send flow had a bug where the box didn't clear after sending. Fixed by switching to a capped, internally-scrolling `<textarea>` (2 rows visible, scrolls past that — Cmd/Ctrl+Enter also sends) and replacing the React 19 `<form action={fn}>` pattern with a plain `onSubmit` handler that manually reads `FormData`, which is more predictable and avoids fighting the framework's own form-action lifecycle.
+**Chat UI fixes (from real usage feedback):** the message box was a single-line `<input>` that only scrolled sideways on long messages, and the send flow had a bug where the box didn't clear after sending. Fixed by switching to a capped, internally-scrolling `<textarea>` (2 rows visible, scrolls past that) and replacing the React 19 `<form action={fn}>` pattern with a plain `onSubmit` handler that manually reads `FormData`, which is more predictable and avoids fighting the framework's own form-action lifecycle. Enter sends (Shift+Enter for a newline), matching normal chat-app convention.
+
+**BingusAI became a real ChatGPT-style app (current):** originally a single School-wide conversation with subject pills (General/Math/Science). Benjamin wanted a proper chat-history sidebar instead — "New chat" creates its own row in `chats` with an AI-generated title (`sendMessageToChat` in `lib/chat-actions.ts` titles it after the first exchange), the sidebar lists past chats by title, and BingusPrompts moved from being its own School-level tab to a sidebar item within BingusAI (`?view=prompts` instead of a route). The `chats.subject` column is no longer used for chat identity (kept, unused) — `tasks.subject` still drives the grouped To Do list, that's unrelated and unaffected.
+
+**Full-page scroll → internal-panel scroll (current):** the message list wasn't scrolling internally — the whole page grew instead. Root cause: `body` was `min-h-full` (allowed to grow past the viewport) and intermediate flex containers lacked `min-h-0`, so a flex child's natural `min-height: auto` let it grow instead of respecting its parent's bounded height. Fixed the whole chain: `body` is now `h-full overflow-hidden`, the workspace `<main>` is `overflow-y-auto` (so normal pages still scroll the page as before), and every flex-col wrapper between `<main>` and BingusAI's message list has `min-h-0` so BingusAI's chat area gets a real bounded height and scrolls internally instead.
 
 ---
 
@@ -158,7 +162,7 @@ Not set up yet. Local git only for now (`git init` has been run, default branch 
 **school_subjects** — unused, kept from a retracted feature (added in `0004_school_subjects.sql`, manually-edited subject boxes). Benjamin said he didn't see a use for it — replaced by AI-inferred `subject` on tasks instead, which needs no manual upkeep.
 
 **chats** — one row per chat conversation
-- `id`, `user_id`, `project_id` (nullable — the floating drawer's general chat has no category), `subject` (nullable, added in `0005_task_and_chat_subjects.sql` — lets BingusAI have separate threads per subject, e.g. Math vs. Science vs. General), `created_at`
+- `id`, `user_id`, `project_id` (nullable — the floating drawer's general chat has no category), `subject` (nullable, added in `0005_task_and_chat_subjects.sql`; superseded almost immediately, unused now), `title` (nullable, added in `0006_chat_titles.sql` — AI-generated after the first exchange, powers BingusAI's chat-history sidebar), `created_at`
 
 **chat_messages** — one row per message in a chat
 - `id`, `chat_id`, `role` ('user' / 'assistant'), `content`, `created_at`
@@ -184,9 +188,7 @@ app/
       bingus-jot/page.tsx           → Just the jot bar, scoped to School only (no history/recent feed — Benjamin didn't want that)
       college-bingus/page.tsx       → Weekly calendar (prev/next week arrows via ?week=N) + AI to-do grouped by subject + link shortcuts
       bingus-ai/
-        layout.tsx                  → Chat / BingusPrompts sub-tabs
-        page.tsx                    → Full-height ChatGPT-style chat, scoped to School
-        prompts/page.tsx            → BingusPrompts: description + copy-paste prompt cards (list is empty until Benjamin supplies prompts)
+        page.tsx                    → ChatGPT-style: sidebar (chat history + New chat + BingusPrompts) + chat panel. ?chat=<id> selects a conversation, ?view=prompts shows BingusPrompts instead
     life/page.tsx                   → Just the jot bar, scoped to Life (CollegeBingus-equivalent not yet specified)
     work/page.tsx                   → Just the jot bar, scoped to Work (CollegeBingus-equivalent not yet specified)
     search/page.tsx                 → Search across notes/tasks, links back into the right category's tool
@@ -205,7 +207,7 @@ components/
   jot/JotBar.tsx                       → Reusable capture bar, parameterized by category — used by BingusJot, Life, Work
   chat/ChatPanel.tsx, ChatDrawer.tsx    → Chat UI (textarea input, Cmd/Ctrl+Enter to send, classic/unhinged toggle). ChatDrawer renders nothing on any /school/* route — BingusAI replaces it there
   tasks/TaskOrbCard.tsx                 → Reusable glowing task card (tap to complete, animates away)
-  school/                                → WeeklyCalendar, CollegeTodo, ShortcutsGrid, ShortcutFormModal, PromptLibrary (BingusPrompts)
+  school/                                → WeeklyCalendar (click a day for a bigger read-only view), CollegeTodo, ShortcutsGrid, ShortcutFormModal, PromptLibrary (BingusPrompts), BingusAISidebar (chat history)
 ```
 
 This will keep evolving — treat it as a snapshot, not a fixed contract.

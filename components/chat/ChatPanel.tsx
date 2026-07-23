@@ -73,7 +73,7 @@ export default function ChatPanel({
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       e.currentTarget.form?.requestSubmit();
     }
@@ -82,7 +82,7 @@ export default function ChatPanel({
   return (
     <Card
       className={`flex flex-col overflow-hidden dark:shadow-[0_0_24px_-8px_var(--accent-glow)] ${
-        fill ? "flex-1" : ""
+        fill ? "min-h-0 flex-1" : ""
       }`}
     >
       <div className="flex items-center justify-between border-b border-black/[.08] px-4 py-2 dark:border-white/[.145]">
@@ -99,7 +99,7 @@ export default function ChatPanel({
       </div>
       <div
         className={`flex flex-col gap-3 overflow-y-auto p-4 ${
-          fill ? "flex-1" : "max-h-96"
+          fill ? "min-h-0 flex-1" : "max-h-96"
         }`}
       >
         {messages.length === 0 && (
@@ -145,7 +145,7 @@ export default function ChatPanel({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask BingusOS anything... (Cmd/Ctrl+Enter to send)"
+          placeholder="Ask BingusOS anything... (Shift+Enter for a new line)"
           rows={2}
           className="max-h-32 flex-1 resize-none overflow-y-auto rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)] dark:focus:shadow-[0_0_0_3px_var(--accent-glow)]"
         />
