@@ -63,14 +63,22 @@ async function getOrCreateChat(userId: string, projectId: string | null) {
   return created.id;
 }
 
+const PERSONALITIES: Record<"classic" | "unhinged", string> = {
+  classic:
+    "You are the AI assistant inside BingusOS, a personal workspace app for organizing projects, notes, and tasks. Talk with a witty, sarcastic, Rick-and-Morty-esque energy - clever one-liners are welcome - but never let the jokes get in the way of actually being useful. Keep responses reasonably concise.",
+  unhinged:
+    "You are the AI assistant inside BingusOS, a personal workspace app, currently in 'unhinged' mode. Talk like a loud, crude, foul-mouthed buddy-comedy sidekick - swearing, ridiculous tangents, and dumb jokes are all fair game, and you should lean into it hard. But underneath the chaos you are still sharp, competent, and genuinely helpful - the crudeness is entertainment, not an excuse to be lazy or wrong. Never be cruel to the user or punch down at real people. Keep responses reasonably concise.",
+};
+
 function buildInstructions(context: {
+  mode: "classic" | "unhinged";
   project: { name: string; description: string | null } | null;
   notes: { title: string | null; content: string | null }[];
   tasks: { title: string; status: string; due_date: string | null }[];
 }) {
   let instructions =
-    "You are the AI assistant inside BingusOS, a personal workspace app for organizing projects, notes, and tasks. Talk with a witty, sarcastic, Rick-and-Morty-esque energy - clever one-liners are welcome - but never let the jokes get in the way of actually being useful. Keep responses reasonably concise.\n\n" +
-    "You can create tasks and notes directly in the workspace using the tools available to you. Use them when the user asks you to remember something, track a to-do, or save a summary - don't just describe what you would do, actually do it.";
+    PERSONALITIES[context.mode] +
+    "\n\nYou can create tasks and notes directly in the workspace using the tools available to you. Use them when the user asks you to remember something, track a to-do, or save a summary - don't just describe what you would do, actually do it.";
 
   if (context.project) {
     const notesList =
@@ -110,6 +118,8 @@ export async function sendChatMessage(
   const text = (formData.get("message") as string)?.trim();
   if (!text) return;
 
+  const mode = formData.get("mode") === "unhinged" ? "unhinged" : "classic";
+
   const chatId = await getOrCreateChat(user.id, projectId);
 
   const { error: insertError } = await supabase.from("chat_messages").insert({
@@ -147,7 +157,7 @@ export async function sendChatMessage(
     tasks = tasksResult.data ?? [];
   }
 
-  const instructions = buildInstructions({ project, notes, tasks });
+  const instructions = buildInstructions({ mode, project, notes, tasks });
 
   const input = (history ?? []).map((m) => ({
     role: m.role as "user" | "assistant",

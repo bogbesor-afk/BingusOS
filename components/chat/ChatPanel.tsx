@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 
 type Message = { id: string; role: "user" | "assistant"; content: string };
+type Mode = "classic" | "unhinged";
+
+const MODE_KEY = "bingus-chat-mode";
 
 export default function ChatPanel({
   initialMessages,
@@ -15,32 +24,44 @@ export default function ChatPanel({
   action: (formData: FormData) => Promise<void>;
   fill?: boolean;
 }) {
-  const [messages, setMessages] = useState(initialMessages);
+  const [messages, addOptimisticMessage] = useOptimistic(
+    initialMessages,
+    (state, newMessage: Message) => [...state, newMessage]
+  );
   const [input, setInput] = useState("");
+  const [mode, setMode] = useState<Mode>("classic");
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setMessages(initialMessages);
-  }, [initialMessages]);
+    // Reading a client-only preference to sync into state; there's no
+    // subscription mechanism for localStorage, so an effect + default of
+    // "classic" (matching the server-rendered value) is the correct pattern.
+    const saved = window.localStorage.getItem(MODE_KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved === "unhinged") setMode("unhinged");
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isPending]);
 
+  function toggleMode() {
+    const next: Mode = mode === "classic" ? "unhinged" : "classic";
+    setMode(next);
+    window.localStorage.setItem(MODE_KEY, next);
+  }
+
   function handleSubmit(formData: FormData) {
     const text = (formData.get("message") as string)?.trim();
     if (!text) return;
 
-    setMessages((prev) => [
-      ...prev,
-      { id: `temp-${Date.now()}`, role: "user", content: text },
-    ]);
     setInput("");
     setError(null);
 
     startTransition(async () => {
+      addOptimisticMessage({ id: `temp-${Date.now()}`, role: "user", content: text });
       try {
         await action(formData);
       } catch (e) {
@@ -55,6 +76,18 @@ export default function ChatPanel({
         fill ? "flex-1" : ""
       }`}
     >
+      <div className="flex items-center justify-between border-b border-black/[.08] px-4 py-2 dark:border-white/[.145]">
+        <span className="text-xs text-zinc-500 dark:text-zinc-500">
+          {mode === "classic" ? "BingusOS — classic" : "BingusOS — unhinged"}
+        </span>
+        <button
+          type="button"
+          onClick={toggleMode}
+          className="rounded-full border border-black/[.08] px-2.5 py-1 text-xs text-zinc-600 transition-colors hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-400 dark:hover:bg-[#1a1a1a]"
+        >
+          {mode === "classic" ? "Go unhinged" : "Go classic"}
+        </button>
+      </div>
       <div
         className={`flex flex-col gap-3 overflow-y-auto p-4 ${
           fill ? "flex-1" : "max-h-96"
@@ -97,6 +130,7 @@ export default function ChatPanel({
         action={handleSubmit}
         className="flex gap-2 border-t border-black/[.08] p-3 dark:border-white/[.145]"
       >
+        <input type="hidden" name="mode" value={mode} />
         <input
           name="message"
           value={input}

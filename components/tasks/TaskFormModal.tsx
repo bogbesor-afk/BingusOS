@@ -4,22 +4,27 @@ import { useState, useTransition } from "react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 
+type Goal = { id: string; title: string };
+
 type Task = {
   id: string;
   title: string;
   status: "todo" | "in_progress" | "done";
   due_date: string | null;
+  goal_id?: string | null;
 };
 
 export default function TaskFormModal({
   open,
   onClose,
   task,
+  goals,
   action,
 }: {
   open: boolean;
   onClose: () => void;
   task?: Task;
+  goals: Goal[];
   action: (formData: FormData) => Promise<void>;
 }) {
   const [isPending, startTransition] = useTransition();
@@ -67,6 +72,25 @@ export default function TaskFormModal({
             <option value="done">Done</option>
           </select>
         </div>
+        {goals.length > 0 && (
+          <div>
+            <label className="mb-1 block text-xs text-zinc-500 dark:text-zinc-500">
+              Link to a long-term goal (optional)
+            </label>
+            <select
+              name="goal_id"
+              defaultValue={task?.goal_id ?? ""}
+              className="w-full rounded-md border border-black/[.08] bg-white px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50"
+            >
+              <option value="">Not linked to a goal</option>
+              {goals.map((goal) => (
+                <option key={goal.id} value={goal.id}>
+                  {goal.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="mt-2 flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>

@@ -11,19 +11,24 @@ import {
   toggleTaskStatus,
 } from "@/lib/tasks-actions";
 
+type Goal = { id: string; title: string };
+
 type Task = {
   id: string;
   title: string;
   status: "todo" | "in_progress" | "done";
   due_date: string | null;
+  goal_id?: string | null;
 };
 
 export default function TasksClient({
   tasks,
   projectId,
+  goals = [],
 }: {
   tasks: Task[];
   projectId: string | null;
+  goals?: Goal[];
 }) {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
@@ -105,6 +110,7 @@ export default function TasksClient({
       <TaskFormModal
         open={creating}
         onClose={() => setCreating(false)}
+        goals={goals}
         action={createTask.bind(null, projectId)}
       />
 
@@ -113,6 +119,7 @@ export default function TasksClient({
           open={!!editing}
           onClose={() => setEditing(null)}
           task={editing}
+          goals={goals}
           action={updateTask.bind(null, editing.id, projectId)}
         />
       )}

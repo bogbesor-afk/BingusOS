@@ -74,14 +74,16 @@ We are deliberately building this in phases so the project actually ships instea
 
 The MVP should allow Benjamin to:
 1. Create, edit, and delete **projects**
-2. Create, edit, and delete **notes** (plain text is fine; rich text is a stretch goal)
-3. Create, edit, and delete **tasks** (simple checklist with due dates and status)
-4. **Chat** with an AI assistant that has context on the current project's notes/tasks
-5. Have the AI **create tasks/notes/summaries** from chat when asked
-6. **Search** across notes, tasks, and projects
-7. See everything organized inside one workspace, with projects containing their related notes, tasks, and AI chats
+2. Create, edit, and delete **notes** (plain text is fine; rich text is a stretch goal), scoped to a project or Inbox
+3. Create, edit, and delete **tasks** (simple checklist with due dates and status), scoped to a project or Inbox, optionally linked to a long-term goal
+4. Create, edit, and delete **long-term goals**, each showing a progress gauge based on its linked tasks
+5. **Chat** with an AI assistant that has context on the current project's notes/tasks, with a personality toggle (calm "classic" vs. crude comedic "unhinged")
+6. Have the AI **create tasks/notes** from chat when asked, or via **Quick Capture** (one text box on the Dashboard that uses AI to decide note-vs-task and which project it belongs to)
+7. **Search** across notes, tasks, and projects
+8. See a **Today** view: tasks due today/overdue across every project, plus goal progress at a glance
+9. See everything organized inside one workspace: a Dashboard hub of project/goal tiles, each project containing its own notes, tasks, and chat
 
-The MVP does **not** try to automate organization, generate relationships automatically, or proactively suggest anything — that's V2/V3.
+The MVP does **not** try to automate organization beyond what's listed above, generate relationships automatically, or proactively suggest anything unprompted — that's V2/V3 (see `FUTURE_IDEAS.md` for the full "AI Chief of Staff" vision this is deliberately not building yet).
 
 ---
 
@@ -141,7 +143,11 @@ Rough shape for the MVP, to be refined during Week 1 planning:
 - `id`, `user_id`, `project_id` (nullable — notes can be unfiled), `title`, `content`, `created_at`, `updated_at`
 
 **tasks** — one row per task
-- `id`, `user_id`, `project_id` (nullable), `title`, `status` ('todo' / 'in_progress' / 'done'), `due_date` (nullable), `created_at`
+- `id`, `user_id`, `project_id` (nullable), `goal_id` (nullable, added in `0002_goals.sql`), `title`, `status` ('todo' / 'in_progress' / 'done'), `due_date` (nullable), `created_at`
+
+**goals** — one row per long-term goal (added in `0002_goals.sql`)
+- `id`, `user_id`, `title`, `description` (nullable), `target_date` (nullable), `status` ('active' / 'done'), `created_at`
+- Progress is computed, not stored: % of tasks with this `goal_id` that are `status = 'done'`
 
 **chats** — one row per chat conversation
 - `id`, `user_id`, `project_id` (nullable), `created_at`
@@ -149,7 +155,7 @@ Rough shape for the MVP, to be refined during Week 1 planning:
 **chat_messages** — one row per message in a chat
 - `id`, `chat_id`, `role` ('user' / 'assistant'), `content`, `created_at`
 
-This will be finalized together during Milestone 2 (database design), not built until then.
+Migrations live in `supabase/migrations/` and are applied manually by Benjamin via the Supabase SQL Editor (Claude Code doesn't have DDL permissions, only the app's anon key).
 
 ---
 
@@ -178,17 +184,20 @@ app/
       notes/page.tsx                 → Unfiled notes
       tasks/page.tsx                  → Unfiled tasks
     search/page.tsx                 → Search results across projects/notes/tasks, links into the right project or Inbox tab
+    today/page.tsx                  → Cross-project: tasks due today/overdue, plus goal progress at a glance
+    goals/[id]/page.tsx             → One goal: progress gauge + its linked tasks (linking happens from a task's Edit form)
 lib/
   supabase/client.ts, server.ts, proxy.ts   → Supabase connections (browser, server, session-refresh)
   openai.ts                          → Shared OpenAI client + model name
-  chat-actions.ts                    → sendChatMessage Server Action (shared by the floating drawer and project Chat tabs)
-  notes-actions.ts, tasks-actions.ts  → CRUD Server Actions, each taking the current projectId (or null) explicitly
+  chat-actions.ts                    → sendChatMessage Server Action (shared by the floating drawer and project Chat tabs), handles the classic/unhinged personality toggle
+  capture-actions.ts                  → quickCapture Server Action: AI classifies free text into a note or task and picks the project
+  notes-actions.ts, tasks-actions.ts, goals-actions.ts  → CRUD Server Actions, each taking the current projectId/goalId (or null) explicitly
 components/
   TopBar.tsx                         → Logo/home-link, search, user email, logout, animated LED-strip line
-  ui/Button.tsx, Card.tsx, Modal.tsx, Tabs.tsx   → Reusable building blocks (Tabs shared by project + Inbox layouts)
-  dashboard/DashboardHub.tsx          → The tile-grid hub UI
+  ui/Button.tsx, Card.tsx, Modal.tsx, Tabs.tsx, ProgressTube.tsx   → Reusable building blocks (Tabs shared by project + Inbox layouts)
+  dashboard/DashboardHub.tsx, QuickCapture.tsx   → The tile-grid hub UI + the AI-sorted quick-capture bar
   chat/ChatPanel.tsx, ChatDrawer.tsx    → Chat UI (ChatPanel embeds in a tab or the floating drawer)
-  projects/, notes/, tasks/            → Per-feature client components and modals
+  projects/, notes/, tasks/, goals/, today/  → Per-feature client components and modals
 ```
 
 This will keep evolving — treat it as a snapshot, not a fixed contract.
