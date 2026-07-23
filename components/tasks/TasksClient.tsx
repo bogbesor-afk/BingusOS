@@ -9,25 +9,21 @@ import {
   updateTask,
   deleteTask,
   toggleTaskStatus,
-} from "@/app/(workspace)/tasks/actions";
-
-type Project = { id: string; name: string };
+} from "@/lib/tasks-actions";
 
 type Task = {
   id: string;
   title: string;
   status: "todo" | "in_progress" | "done";
   due_date: string | null;
-  project_id: string | null;
-  projects: { name: string } | null;
 };
 
 export default function TasksClient({
   tasks,
-  projects,
+  projectId,
 }: {
   tasks: Task[];
-  projects: Project[];
+  projectId: string | null;
 }) {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
@@ -35,23 +31,23 @@ export default function TasksClient({
 
   function handleToggle(task: Task) {
     startTransition(() => {
-      toggleTaskStatus(task.id, task.status !== "done");
+      toggleTaskStatus(task.id, projectId, task.status !== "done");
     });
   }
 
   function handleDelete(id: string) {
     if (!confirm("Delete this task? This cannot be undone.")) return;
     startTransition(() => {
-      deleteTask(id);
+      deleteTask(id, projectId);
     });
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <div className="flex flex-1 flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-black dark:text-zinc-50">
+        <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-500">
           Tasks
-        </h1>
+        </h2>
         <Button onClick={() => setCreating(true)}>New task</Button>
       </div>
 
@@ -79,11 +75,10 @@ export default function TasksClient({
                 >
                   {task.title}
                 </span>
-                {(task.due_date || task.projects || task.status === "in_progress") && (
+                {(task.due_date || task.status === "in_progress") && (
                   <div className="flex gap-2 text-xs text-zinc-500 dark:text-zinc-500">
                     {task.due_date && <span>Due {task.due_date}</span>}
                     {task.status === "in_progress" && <span>In progress</span>}
-                    {task.projects && <span>{task.projects.name}</span>}
                   </div>
                 )}
               </div>
@@ -110,8 +105,7 @@ export default function TasksClient({
       <TaskFormModal
         open={creating}
         onClose={() => setCreating(false)}
-        projects={projects}
-        action={createTask}
+        action={createTask.bind(null, projectId)}
       />
 
       {editing && (
@@ -119,8 +113,7 @@ export default function TasksClient({
           open={!!editing}
           onClose={() => setEditing(null)}
           task={editing}
-          projects={projects}
-          action={updateTask.bind(null, editing.id)}
+          action={updateTask.bind(null, editing.id, projectId)}
         />
       )}
     </div>

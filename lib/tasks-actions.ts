@@ -3,7 +3,19 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
-export async function createTask(formData: FormData) {
+function revalidateFor(projectId: string | null) {
+  if (projectId) {
+    revalidatePath(`/projects/${projectId}`);
+    revalidatePath(`/projects/${projectId}/tasks`);
+  } else {
+    revalidatePath("/inbox");
+    revalidatePath("/inbox/tasks");
+  }
+  revalidatePath("/dashboard");
+  revalidatePath("/search");
+}
+
+export async function createTask(projectId: string | null, formData: FormData) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -11,7 +23,6 @@ export async function createTask(formData: FormData) {
   if (!user) throw new Error("Not authenticated");
 
   const title = (formData.get("title") as string)?.trim();
-  const projectId = formData.get("project_id") as string;
   const dueDate = formData.get("due_date") as string;
   const status = (formData.get("status") as string) || "todo";
 
@@ -19,7 +30,7 @@ export async function createTask(formData: FormData) {
 
   const { error } = await supabase.from("tasks").insert({
     user_id: user.id,
-    project_id: projectId || null,
+    project_id: projectId,
     title,
     due_date: dueDate || null,
     status,
@@ -27,14 +38,17 @@ export async function createTask(formData: FormData) {
 
   if (error) throw new Error(error.message);
 
-  revalidatePath("/tasks");
+  revalidateFor(projectId);
 }
 
-export async function updateTask(id: string, formData: FormData) {
+export async function updateTask(
+  id: string,
+  projectId: string | null,
+  formData: FormData
+) {
   const supabase = await createClient();
 
   const title = (formData.get("title") as string)?.trim();
-  const projectId = formData.get("project_id") as string;
   const dueDate = formData.get("due_date") as string;
   const status = (formData.get("status") as string) || "todo";
 
@@ -42,30 +56,29 @@ export async function updateTask(id: string, formData: FormData) {
 
   const { error } = await supabase
     .from("tasks")
-    .update({
-      title,
-      project_id: projectId || null,
-      due_date: dueDate || null,
-      status,
-    })
+    .update({ title, due_date: dueDate || null, status })
     .eq("id", id);
 
   if (error) throw new Error(error.message);
 
-  revalidatePath("/tasks");
+  revalidateFor(projectId);
 }
 
-export async function deleteTask(id: string) {
+export async function deleteTask(id: string, projectId: string | null) {
   const supabase = await createClient();
 
   const { error } = await supabase.from("tasks").delete().eq("id", id);
 
   if (error) throw new Error(error.message);
 
-  revalidatePath("/tasks");
+  revalidateFor(projectId);
 }
 
-export async function toggleTaskStatus(id: string, done: boolean) {
+export async function toggleTaskStatus(
+  id: string,
+  projectId: string | null,
+  done: boolean
+) {
   const supabase = await createClient();
 
   const { error } = await supabase
@@ -75,5 +88,5 @@ export async function toggleTaskStatus(id: string, done: boolean) {
 
   if (error) throw new Error(error.message);
 
-  revalidatePath("/tasks");
+  revalidateFor(projectId);
 }

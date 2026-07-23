@@ -66,3 +66,37 @@ body {
 .glow-dot {
   animation: pulse-glow 1.4s ease-in-out infinite;
 }
+
+.dot-grid {
+  background-image: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .dot-grid {
+    background-image: radial-gradient(
+      rgba(57, 255, 143, 0.08) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+  }
+}
+
+@keyframes border-sweep {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 200% 0%;
+  }
+}
+
+.tile-glow {
+  position: relative;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tile-glow:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px -4px var(--accent-glow);
+  }
+}

@@ -108,7 +108,9 @@ The app should feel:
 - Similar to Notion, Linear, and Apple apps
 - No clutter — everything on screen should be intentional
 
-**Design update (decided during the AI chat milestone):** the app now has a signature neon-green accent (`--accent` in `app/globals.css`), used sparingly for glow effects — the sidebar logo, active nav item, primary button hover, and especially the chat panel (glowing message bubbles, a pulsing "thinking" indicator, an animated LED-strip line under the navbar). This only applies in dark mode; light mode stays plain. The intent is a "cool AI bot" identity concentrated on the chat/brand surfaces, not neon plastered across every CRUD screen — plain forms (Projects/Notes/Tasks lists) stay close to the original clean/calm look so the app doesn't turn visually noisy.
+**Design update (decided during the AI chat milestone):** the app now has a signature neon-green accent (`--accent` in `app/globals.css`), used sparingly for glow effects — the TopBar logo, active tab underline, primary button hover, a subtle dot-grid background, and especially the chat panel/floating chat button (glowing message bubbles, a pulsing "thinking" indicator, a pulsing glow on the floating chat button, an animated LED-strip line under the top bar). This only applies in dark mode; light mode stays plain. The intent is a "cool AI bot" identity concentrated on the chat/brand surfaces, not neon plastered across every CRUD screen.
+
+**Layout update (decided in the same pass):** replaced the fixed left sidebar with a Dashboard hub of glowing project tiles, plus nested Overview/Notes/Tasks/Chat tabs inside each project (and a matching Inbox area for unfiled notes/tasks). General/unfiled chat moved from a sidebar link to a floating chat button reachable from anywhere. This was a deliberate move away from the typical "ChatGPT-style sidebar" pattern, and adds a layer of depth — you enter a project to reach its notes/tasks rather than seeing everything in one flat list.
 
 ---
 
@@ -151,32 +153,45 @@ This will be finalized together during Milestone 2 (database design), not built 
 
 ---
 
-## App Page Structure (Planned)
+## App Page Structure (Current — redesigned away from the original sidebar plan)
+
+The original plan used a fixed left sidebar with flat top-level `/notes` and `/tasks` list pages. That was deliberately redesigned: there is no sidebar anymore. Instead, the **Dashboard is a hub of project tiles**, and Notes/Tasks/Chat live **nested inside each project** — you open a project to reach its notes and tasks, rather than seeing everything mixed together in one flat list. Notes/tasks not attached to any project live in a special **Inbox** area that mirrors the same tab pattern. A general (non-project) chat is reachable from anywhere via a floating chat button, not a page.
 
 ```
 app/
-  page.tsx                        → Landing page (redirects to /dashboard if logged in, else /login)
-  login/page.tsx                  → Sign up / log in (Supabase Auth)
-  dashboard/page.tsx              → Home: recent projects, upcoming tasks, quick-add
-  projects/
-    page.tsx                      → All projects list
-    [id]/page.tsx                 → Project detail: its notes, tasks, and chat together
-  notes/
-    page.tsx                      → All notes (filed + unfiled)
-    [id]/page.tsx                 → Note editor
-  tasks/
-    page.tsx                      → All tasks across every project (global checklist view)
-  search/page.tsx                 → Search results across notes/tasks/projects
-  api/
-    chat/route.ts                 → Sends messages to OpenAI, returns the assistant's reply
-    generate/route.ts             → Lets the AI create a task/note/summary from a chat
+  page.tsx                          → Redirects to /dashboard (proxy sends logged-out users to /login)
+  login/page.tsx                    → Sign up / log in (Supabase Auth)
+  (workspace)/
+    layout.tsx                      → TopBar + floating ChatDrawer (general/unfiled assistant), shared by everything below
+    dashboard/page.tsx              → Hub: glowing tile grid of every project + Inbox tile + "New project" tile
+    projects/
+      actions.ts                    → createProject / updateProject / deleteProject (Server Actions)
+      [id]/
+        layout.tsx                  → Project header + Overview/Notes/Tasks/Chat tabs
+        page.tsx                    → Overview tab (note/task counts)
+        notes/page.tsx               → This project's notes (create/edit/delete)
+        tasks/page.tsx                → This project's tasks (create/edit/delete, checkbox toggle)
+        chat/page.tsx                  → This project's AI chat (context-aware on its notes/tasks)
+    inbox/
+      layout.tsx                    → Same tab pattern as a project, but for project_id IS NULL
+      page.tsx                      → Overview tab
+      notes/page.tsx                 → Unfiled notes
+      tasks/page.tsx                  → Unfiled tasks
+    search/page.tsx                 → Search results across projects/notes/tasks, links into the right project or Inbox tab
 lib/
-  supabase.ts                     → Centralized Supabase client
+  supabase/client.ts, server.ts, proxy.ts   → Supabase connections (browser, server, session-refresh)
+  openai.ts                          → Shared OpenAI client + model name
+  chat-actions.ts                    → sendChatMessage Server Action (shared by the floating drawer and project Chat tabs)
+  notes-actions.ts, tasks-actions.ts  → CRUD Server Actions, each taking the current projectId (or null) explicitly
 components/
-  Sidebar.tsx, Navbar.tsx, Button.tsx, Card.tsx, Modal.tsx   → Reusable UI building blocks
+  TopBar.tsx                         → Logo/home-link, search, user email, logout, animated LED-strip line
+  ui/Button.tsx, Card.tsx, Modal.tsx, Tabs.tsx   → Reusable building blocks (Tabs shared by project + Inbox layouts)
+  dashboard/DashboardHub.tsx          → The tile-grid hub UI
+  chat/ChatPanel.tsx, ChatDrawer.tsx    → Chat UI (ChatPanel embeds in a tab or the floating drawer)
+  projects/, notes/, tasks/            → Per-feature client components and modals
 ```
 
-This will be refined as we build — treat it as a starting map, not a fixed contract.
+This will keep evolving — treat it as a snapshot, not a fixed contract.
 
 ---
 

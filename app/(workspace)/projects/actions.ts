@@ -23,7 +23,7 @@ export async function createProject(formData: FormData) {
 
   if (error) throw new Error(error.message);
 
-  revalidatePath("/projects");
+  revalidatePath("/dashboard");
 }
 
 export async function updateProject(id: string, formData: FormData) {
@@ -41,7 +41,7 @@ export async function updateProject(id: string, formData: FormData) {
 
   if (error) throw new Error(error.message);
 
-  revalidatePath("/projects");
+  revalidatePath("/dashboard");
 }
 
 export async function deleteProject(id: string) {
@@ -51,5 +51,5 @@ export async function deleteProject(id: string) {
 
   if (error) throw new Error(error.message);
 
-  revalidatePath("/projects");
+  revalidatePath("/dashboard");
 }

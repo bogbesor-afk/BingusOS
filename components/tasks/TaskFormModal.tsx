@@ -4,27 +4,22 @@ import { useState, useTransition } from "react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 
-type Project = { id: string; name: string };
-
 type Task = {
   id: string;
   title: string;
   status: "todo" | "in_progress" | "done";
   due_date: string | null;
-  project_id: string | null;
 };
 
 export default function TaskFormModal({
   open,
   onClose,
   task,
-  projects,
   action,
 }: {
   open: boolean;
   onClose: () => void;
   task?: Task;
-  projects: Project[];
   action: (formData: FormData) => Promise<void>;
 }) {
   const [isPending, startTransition] = useTransition();
@@ -72,18 +67,6 @@ export default function TaskFormModal({
             <option value="done">Done</option>
           </select>
         </div>
-        <select
-          name="project_id"
-          defaultValue={task?.project_id ?? ""}
-          className="rounded-md border border-black/[.08] bg-white px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50"
-        >
-          <option value="">No project (unfiled)</option>
-          {projects.map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.name}
-            </option>
-          ))}
-        </select>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="mt-2 flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>

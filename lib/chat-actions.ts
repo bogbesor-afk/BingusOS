@@ -217,10 +217,14 @@ export async function sendChatMessage(
   });
   if (replyError) throw new Error(replyError.message);
 
-  revalidatePath("/chat");
   if (projectId) {
     revalidatePath(`/projects/${projectId}`);
-    revalidatePath("/notes");
-    revalidatePath("/tasks");
+    revalidatePath(`/projects/${projectId}/notes`);
+    revalidatePath(`/projects/${projectId}/tasks`);
+    revalidatePath(`/projects/${projectId}/chat`);
+  } else {
+    revalidatePath("/inbox");
+    revalidatePath("/inbox/notes");
+    revalidatePath("/inbox/tasks");
   }
 }

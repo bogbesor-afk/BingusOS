@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
 import Card from "@/components/ui/Card";
 
 export default async function SearchPage({
@@ -35,9 +36,12 @@ export default async function SearchPage({
       .or(`name.ilike.${pattern},description.ilike.${pattern}`),
     supabase
       .from("notes")
-      .select("id, title, content")
+      .select("id, title, content, project_id")
       .or(`title.ilike.${pattern},content.ilike.${pattern}`),
-    supabase.from("tasks").select("id, title, status").ilike("title", pattern),
+    supabase
+      .from("tasks")
+      .select("id, title, status, project_id")
+      .ilike("title", pattern),
   ]);
 
   const hasResults =
@@ -62,16 +66,18 @@ export default async function SearchPage({
           </h2>
           <div className="flex flex-col gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="p-4">
-                <p className="font-medium text-black dark:text-zinc-50">
-                  {project.name}
-                </p>
-                {project.description && (
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                    {project.description}
+              <Link key={project.id} href={`/projects/${project.id}`}>
+                <Card className="tile-glow p-4">
+                  <p className="font-medium text-black dark:text-zinc-50">
+                    {project.name}
                   </p>
-                )}
-              </Card>
+                  {project.description && (
+                    <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                      {project.description}
+                    </p>
+                  )}
+                </Card>
+              </Link>
             ))}
           </div>
         </section>
@@ -84,16 +90,25 @@ export default async function SearchPage({
           </h2>
           <div className="flex flex-col gap-2">
             {notes.map((note) => (
-              <Card key={note.id} className="p-4">
-                <p className="font-medium text-black dark:text-zinc-50">
-                  {note.title || "Untitled note"}
-                </p>
-                {note.content && (
-                  <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
-                    {note.content}
+              <Link
+                key={note.id}
+                href={
+                  note.project_id
+                    ? `/projects/${note.project_id}/notes`
+                    : "/inbox/notes"
+                }
+              >
+                <Card className="tile-glow p-4">
+                  <p className="font-medium text-black dark:text-zinc-50">
+                    {note.title || "Untitled note"}
                   </p>
-                )}
-              </Card>
+                  {note.content && (
+                    <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
+                      {note.content}
+                    </p>
+                  )}
+                </Card>
+              </Link>
             ))}
           </div>
         </section>
@@ -106,15 +121,21 @@ export default async function SearchPage({
           </h2>
           <div className="flex flex-col gap-2">
             {tasks.map((task) => (
-              <Card
+              <Link
                 key={task.id}
-                className="flex items-center justify-between p-4"
+                href={
+                  task.project_id
+                    ? `/projects/${task.project_id}/tasks`
+                    : "/inbox/tasks"
+                }
               >
-                <span className="text-black dark:text-zinc-50">
-                  {task.title}
-                </span>
-                <span className="text-xs text-zinc-500">{task.status}</span>
-              </Card>
+                <Card className="tile-glow flex items-center justify-between p-4">
+                  <span className="text-black dark:text-zinc-50">
+                    {task.title}
+                  </span>
+                  <span className="text-xs text-zinc-500">{task.status}</span>
+                </Card>
+              </Link>
             ))}
           </div>
         </section>

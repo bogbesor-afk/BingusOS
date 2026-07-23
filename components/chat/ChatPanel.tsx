@@ -9,9 +9,11 @@ type Message = { id: string; role: "user" | "assistant"; content: string };
 export default function ChatPanel({
   initialMessages,
   action,
+  fill = false,
 }: {
   initialMessages: Message[];
   action: (formData: FormData) => Promise<void>;
+  fill?: boolean;
 }) {
   const [messages, setMessages] = useState(initialMessages);
   const [input, setInput] = useState("");
@@ -48,8 +50,16 @@ export default function ChatPanel({
   }
 
   return (
-    <Card className="flex flex-col overflow-hidden dark:shadow-[0_0_24px_-8px_var(--accent-glow)]">
-      <div className="flex max-h-96 flex-col gap-3 overflow-y-auto p-4">
+    <Card
+      className={`flex flex-col overflow-hidden dark:shadow-[0_0_24px_-8px_var(--accent-glow)] ${
+        fill ? "flex-1" : ""
+      }`}
+    >
+      <div
+        className={`flex flex-col gap-3 overflow-y-auto p-4 ${
+          fill ? "flex-1" : "max-h-96"
+        }`}
+      >
         {messages.length === 0 && (
           <p className="text-sm text-zinc-500 dark:text-zinc-500">
             Say something to get started.
