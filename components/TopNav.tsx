@@ -12,22 +12,24 @@ const items = [
     ),
   },
   {
-    href: "/today",
-    label: "Today",
+    href: "/school",
+    label: "School",
     icon: (
-      <>
-        <path d="m4 12 5 5L20 6" />
-      </>
+      <path d="M12 3 2 8l10 5 8-4v6M6 10.5V16c0 1.1 2.7 3 6 3s6-1.9 6-3v-5.5" />
     ),
   },
   {
-    href: "/goals",
-    label: "Goals",
+    href: "/life",
+    label: "Life",
+    icon: <path d="M12 21s-7-4.5-9.5-9C.5 8 2 4 6 4c2 0 4 1.2 6 4 2-2.8 4-4 6-4 4 0 5.5 4 3.5 8-2.5 4.5-9.5 9-9.5 9Z" />,
+  },
+  {
+    href: "/work",
+    label: "Work",
     icon: (
       <>
-        <circle cx="12" cy="12" r="8" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="12" cy="12" r="0.5" />
+        <rect x="3" y="7" width="18" height="13" rx="2" />
+        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
       </>
     ),
   },

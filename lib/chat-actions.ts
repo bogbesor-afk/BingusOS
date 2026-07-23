@@ -227,14 +227,11 @@ export async function sendChatMessage(
   });
   if (replyError) throw new Error(replyError.message);
 
-  if (projectId) {
-    revalidatePath(`/projects/${projectId}`);
-    revalidatePath(`/projects/${projectId}/notes`);
-    revalidatePath(`/projects/${projectId}/tasks`);
-    revalidatePath(`/projects/${projectId}/chat`);
-  } else {
-    revalidatePath("/inbox");
-    revalidatePath("/inbox/notes");
-    revalidatePath("/inbox/tasks");
-  }
+  // The floating chat isn't tied to a specific School/Life/Work page, so
+  // revalidate everywhere its tool calls could have created a task/note.
+  revalidatePath("/school/bingus-jot");
+  revalidatePath("/school/college-bingus");
+  revalidatePath("/life");
+  revalidatePath("/work");
+  revalidatePath("/search");
 }

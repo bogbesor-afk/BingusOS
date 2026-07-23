@@ -70,20 +70,22 @@ We are deliberately building this in phases so the project actually ships instea
 
 ---
 
-## MVP Scope (V1 — What We're Building Now)
+## MVP Scope (Current — pivoted away from manual project/goal management)
 
-The MVP should allow Benjamin to:
-1. Create, edit, and delete **projects**
-2. Create, edit, and delete **notes** (plain text is fine; rich text is a stretch goal), scoped to a project or Inbox
-3. Create, edit, and delete **tasks** (simple checklist with due dates and status), scoped to a project or Inbox, optionally linked to a long-term goal
-4. Create, edit, and delete **long-term goals**, each showing a progress gauge based on its linked tasks
-5. **Chat** with an AI assistant that has context on the current project's notes/tasks, with a personality toggle (calm "classic" vs. crude comedic "unhinged")
-6. Have the AI **create tasks/notes** from chat when asked, or via **Quick Capture** (one text box on the Dashboard that uses AI to decide note-vs-task and which project it belongs to)
-7. **Search** across notes, tasks, and projects
-8. See a **Today** view: tasks due today/overdue across every project, plus goal progress at a glance
-9. See everything organized inside one workspace: a Dashboard hub of project/goal tiles, each project containing its own notes, tasks, and chat
+**Major product pivot:** Benjamin explicitly rejected the "manually create projects/goals/tasks via Add buttons" model. The app is now AI-capture-first: you tell BingusOS something in plain language, and it decides what it is and where it goes — you don't fill out forms to create structure. Concretely: `+ New Project`, `+ New Goal`, and `+ New Task` UI have all been removed. Notes/tasks are only ever created by the AI (via a jot/capture bar or chat tool-calling), never a manual "add" form. The one deliberate exception is **link shortcuts** in CollegeBingus — Benjamin explicitly asked to manually customize those.
 
-The MVP does **not** try to automate organization beyond what's listed above, generate relationships automatically, or proactively suggest anything unprompted — that's V2/V3 (see `FUTURE_IDEAS.md` for the full "AI Chief of Staff" vision this is deliberately not building yet).
+**Fixed structure:** instead of user-created, arbitrarily-named projects, the workspace is organized into three fixed, permanent categories: **School**, **Life**, and **Work**. These are auto-provisioned per user (see `lib/categories.ts`) — not created, edited, or deleted by the user. Everything (notes, tasks) belongs to exactly one of these three, never "unfiled" in normal use.
+
+Current MVP:
+1. **School** has two tools:
+   - **BingusJot** — a single text bar; AI decides note vs. task and files it, scoped to School only (never bleeds into Life/Work)
+   - **CollegeBingus** — a richer dashboard: a visual weekly calendar (tasks placed by due date), an AI-populated to-do list (glowing "orb" cards — tap to complete, it animates away), a grid of manually-added link shortcuts (label + URL + optional picture), and a weekly progress visualization
+2. **Life** and **Work** currently have a working BingusJot-equivalent (jot bar + recent feed) each, scoped to their own category. Their CollegeBingus-equivalents haven't been specified yet — Benjamin will describe those next, one at a time.
+3. **Chat** with an AI assistant (the floating button, reachable from anywhere) that has a personality toggle: calm "classic" vs. crude comedic "unhinged" (style/genre-inspired, not impersonating named real people)
+4. The AI can **create tasks/notes** directly via tool-calling, whether from chat or a jot bar
+5. **Search** across notes and tasks, linking back into the right category's tool
+
+The MVP does **not** try to automate organization beyond what's listed above or proactively suggest anything unprompted — that's V2/V3 (see `FUTURE_IDEAS.md` for the full "AI Chief of Staff" vision this is deliberately not building yet). Goals (manual long-term-goal tracking with linked tasks) and a cross-category Today view were built, then explicitly retracted in this pivot — the `goals` table still exists in the database (migration `0002_goals.sql`) but nothing in the app surfaces it anymore.
 
 ---
 
@@ -114,7 +116,9 @@ The app should feel:
 
 **Space theme (current):** the accent palette is now pink/purple (`--accent` #ff4fa3, `--accent-2` #b453f0, see `app/globals.css`), used for glow effects — the TopBar logo, active nav/tab state, buttons, progress gauges, chat bubbles. The main content area (`.space-bg`) has a dark, near-black background with a faint tiled starfield and three soft nebula-colored blobs (pink/purple/red), dark mode only. Interactive tiles/buttons use a `.jarvis-tap` hover-lift + press-scale, and modals "materialize" in (fade + scale) rather than snapping open, aiming for a HUD/sci-fi feel rather than a flat neon reskin.
 
-**Layout update — moved away from both the sidebar AND an all-in-one Dashboard:** the fixed left sidebar was replaced with a Dashboard hub of glowing project tiles (see prior note), which then itself started feeling crowded once Goals and Today were added to it. Those were split into their own top-level pages (`/goals`, `/today`), reachable via icon-based category links in the TopBar (`components/TopNav.tsx`) instead of being stacked on the Dashboard. Dashboard is now scoped to just Quick Capture + Projects/Inbox. Notes/Tasks/Chat still live nested inside each project (enter a project to reach its notes/tasks). General/unfiled chat is a floating chat button reachable from anywhere, not a page. Tasks in Today render as glowing "orb" cards rather than plain rows, and marking one done animates it out and it's excluded from future fetches (visually "disappears," per Benjamin's request) — Project/Inbox Tasks tabs keep completed tasks visible (strikethrough) since that context still benefits from seeing history.
+**Layout update — sidebar → Dashboard hub → fixed School/Life/Work categories (current):** the fixed left sidebar was replaced with a Dashboard hub of glowing project tiles, which then got crowded once Goals and Today were stacked onto it, which were split into their own pages — and then the whole "user-created projects + goals" model was retracted in favor of three fixed categories (see MVP Scope above). The Home page (`/dashboard`) is now purely navigational: the "BingusOS" title, a rotating corny motivational quote, and three big glowing bars (School/Life/Work). `components/TopNav.tsx` provides the same category navigation as icon links in the top bar, so you can jump between categories without returning Home first. Tasks render as glowing "orb" cards (`components/tasks/TaskOrbCard.tsx`) rather than plain rows — tap to complete, it animates out (`.orb-warp-out`) and is excluded from future fetches, i.e. it visually "disappears" once done.
+
+**Chat UI fixes (from real usage feedback):** the message box was a single-line `<input>` that only scrolled sideways on long messages, and the send flow had a bug where the box didn't clear after sending. Fixed by switching to a capped, internally-scrolling `<textarea>` (2 rows visible, scrolls past that — Cmd/Ctrl+Enter also sends) and replacing the React 19 `<form action={fn}>` pattern with a plain `onSubmit` handler that manually reads `FormData`, which is more predictable and avoids fighting the framework's own form-action lifecycle.
 
 ---
 
@@ -134,73 +138,68 @@ Not set up yet. Local git only for now (`git init` has been run, default branch 
 
 ## Database Schema (Planned — Not Yet Built)
 
-Rough shape for the MVP, to be refined during Week 1 planning:
-
 **users** — one per person (from Supabase Auth)
 
-**projects** — one row per project
-- `id`, `user_id`, `name`, `description`, `created_at`
+**projects** — one row per category, auto-provisioned (not user-created — see `lib/categories.ts`)
+- `id`, `user_id`, `name`, `description`, `category` (nullable, one of 'school'/'life'/'work' — added in `0003_categories_and_shortcuts.sql`), `created_at`
+- Every user ends up with exactly 3 rows here (School/Life/Work), created lazily the first time each category is visited
 
 **notes** — one row per note
-- `id`, `user_id`, `project_id` (nullable — notes can be unfiled), `title`, `content`, `created_at`, `updated_at`
+- `id`, `user_id`, `project_id` (references a category's project row), `title`, `content`, `created_at`, `updated_at`
 
 **tasks** — one row per task
-- `id`, `user_id`, `project_id` (nullable), `goal_id` (nullable, added in `0002_goals.sql`), `title`, `status` ('todo' / 'in_progress' / 'done'), `due_date` (nullable), `created_at`
+- `id`, `user_id`, `project_id`, `goal_id` (nullable, unused since the Goals retraction), `title`, `status` ('todo' / 'in_progress' / 'done'), `due_date` (nullable), `created_at`
 
-**goals** — one row per long-term goal (added in `0002_goals.sql`)
-- `id`, `user_id`, `title`, `description` (nullable), `target_date` (nullable), `status` ('active' / 'done'), `created_at`
-- Progress is computed, not stored: % of tasks with this `goal_id` that are `status = 'done'`
+**link_shortcuts** — one row per manually-added link tile in CollegeBingus (added in `0003_categories_and_shortcuts.sql`)
+- `id`, `user_id`, `category`, `label`, `url`, `image_url` (nullable — falls back to a colored initial), `created_at`
+
+**goals** — unused, kept in the database from a retracted feature (added in `0002_goals.sql`); nothing in the app writes to or reads from it anymore
 
 **chats** — one row per chat conversation
-- `id`, `user_id`, `project_id` (nullable), `created_at`
+- `id`, `user_id`, `project_id` (nullable — the floating drawer's general chat has no category), `created_at`
 
 **chat_messages** — one row per message in a chat
 - `id`, `chat_id`, `role` ('user' / 'assistant'), `content`, `created_at`
 
-Migrations live in `supabase/migrations/` and are applied manually by Benjamin via the Supabase SQL Editor (Claude Code doesn't have DDL permissions, only the app's anon key).
+Migrations live in `supabase/migrations/` and are applied manually by Benjamin via the Supabase SQL Editor (Claude Code doesn't have DDL permissions, only the app's anon key). **`0003_categories_and_shortcuts.sql` has not been run yet as of this pivot** — the app will error on category pages until it is.
 
 ---
 
 ## App Page Structure (Current — redesigned away from the original sidebar plan)
 
-The original plan used a fixed left sidebar with flat top-level `/notes` and `/tasks` list pages. That was deliberately redesigned: there is no sidebar anymore. Instead, the **Dashboard is a hub of project tiles**, and Notes/Tasks/Chat live **nested inside each project** — you open a project to reach its notes and tasks, rather than seeing everything mixed together in one flat list. Notes/tasks not attached to any project live in a special **Inbox** area that mirrors the same tab pattern. A general (non-project) chat is reachable from anywhere via a floating chat button, not a page.
+Superseded history: sidebar → Dashboard hub of user-created project tiles → Dashboard + Goals + Today all stacked together → **current: three fixed categories (School/Life/Work), AI-capture-only, no manual add forms except link shortcuts.**
 
 ```
 app/
   page.tsx                          → Redirects to /dashboard (proxy sends logged-out users to /login)
   login/page.tsx                    → Sign up / log in (Supabase Auth)
   (workspace)/
-    layout.tsx                      → TopBar + floating ChatDrawer (general/unfiled assistant), shared by everything below
-    dashboard/page.tsx              → Hub: glowing tile grid of every project + Inbox tile + "New project" tile
-    projects/
-      actions.ts                    → createProject / updateProject / deleteProject (Server Actions)
-      [id]/
-        layout.tsx                  → Project header + Overview/Notes/Tasks/Chat tabs
-        page.tsx                    → Overview tab (note/task counts)
-        notes/page.tsx               → This project's notes (create/edit/delete)
-        tasks/page.tsx                → This project's tasks (create/edit/delete, checkbox toggle)
-        chat/page.tsx                  → This project's AI chat (context-aware on its notes/tasks)
-    inbox/
-      layout.tsx                    → Same tab pattern as a project, but for project_id IS NULL
-      page.tsx                      → Overview tab
-      notes/page.tsx                 → Unfiled notes
-      tasks/page.tsx                  → Unfiled tasks
-    search/page.tsx                 → Search results across projects/notes/tasks, links into the right project or Inbox tab
-    today/page.tsx                  → Cross-project: tasks due today/overdue as "orb" cards (vanish on completion), plus goal progress
-    goals/page.tsx                  → Goals hub: tile grid of every active goal + "New goal" tile
-    goals/[id]/page.tsx             → One goal: progress gauge + its linked tasks (linking happens from a task's Edit form)
+    layout.tsx                      → TopBar + floating ChatDrawer (general assistant), shared by everything below
+    dashboard/page.tsx              → Home: title, rotating corny quote, 3 glowing bars (School/Life/Work) — purely navigational
+    school/
+      layout.tsx                    → "School" header + BingusJot/CollegeBingus tabs
+      page.tsx                      → Redirects to bingus-jot
+      bingus-jot/page.tsx           → Jot bar + recent-jots feed, scoped to School only
+      college-bingus/page.tsx       → Weekly calendar + AI to-do (orb cards) + link shortcuts + weekly progress bars
+    life/page.tsx                   → Jot bar + recent feed, scoped to Life (CollegeBingus-equivalent not yet specified)
+    work/page.tsx                   → Jot bar + recent feed, scoped to Work (CollegeBingus-equivalent not yet specified)
+    search/page.tsx                 → Search across notes/tasks, links back into the right category's tool
 lib/
+  categories.ts                     → Category type + getOrCreateCategoryProject (auto-provisions the 3 fixed projects)
   supabase/client.ts, server.ts, proxy.ts   → Supabase connections (browser, server, session-refresh)
   openai.ts                          → Shared OpenAI client + model name
-  chat-actions.ts                    → sendChatMessage Server Action (shared by the floating drawer and project Chat tabs), handles the classic/unhinged personality toggle
-  capture-actions.ts                  → quickCapture Server Action: AI classifies free text into a note or task and picks the project
-  notes-actions.ts, tasks-actions.ts, goals-actions.ts  → CRUD Server Actions, each taking the current projectId/goalId (or null) explicitly
+  chat-actions.ts                    → sendChatMessage Server Action (the floating drawer), handles the classic/unhinged personality toggle
+  jot-actions.ts                     → categoryCapture Server Action: AI classifies free text into a note or task, scoped to a fixed category (no project-guessing needed)
+  shortcuts-actions.ts                → createShortcut / deleteShortcut for CollegeBingus's link tiles
+  tasks-actions.ts                    → toggleTaskStatus / deleteTask only — no manual create/update, tasks only come from AI capture
 components/
-  TopBar.tsx, TopNav.tsx              → Transparent/blurred top bar; TopNav is the icon-based Home/Today/Goals category switcher
-  ui/Button.tsx, Card.tsx, Modal.tsx, Tabs.tsx, ProgressTube.tsx   → Reusable building blocks (Tabs shared by project + Inbox layouts)
-  dashboard/DashboardHub.tsx, QuickCapture.tsx   → The tile-grid hub UI + the AI-sorted quick-capture bar
-  chat/ChatPanel.tsx, ChatDrawer.tsx    → Chat UI (ChatPanel embeds in a tab or the floating drawer)
-  projects/, notes/, tasks/, goals/, today/  → Per-feature client components and modals
+  TopBar.tsx, TopNav.tsx              → Transparent/blurred top bar; TopNav is the icon-based Home/School/Life/Work switcher
+  ui/Button.tsx, Card.tsx, Modal.tsx, Tabs.tsx, ProgressTube.tsx   → Reusable building blocks
+  home/HomeHub.tsx                     → The Home screen (title/quote/3 bars)
+  jot/JotBar.tsx                       → Reusable capture bar, parameterized by category — used by BingusJot, Life, Work
+  chat/ChatPanel.tsx, ChatDrawer.tsx    → Chat UI (textarea input, Cmd/Ctrl+Enter to send, classic/unhinged toggle)
+  tasks/TaskOrbCard.tsx                 → Reusable glowing task card (tap to complete, animates away)
+  school/                                → WeeklyCalendar, CollegeTodo, ShortcutsGrid, ShortcutFormModal, ProgressBars
 ```
 
 This will keep evolving — treat it as a snapshot, not a fixed contract.

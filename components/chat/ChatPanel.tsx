@@ -53,7 +53,9 @@ export default function ChatPanel({
     window.localStorage.setItem(MODE_KEY, next);
   }
 
-  function handleSubmit(formData: FormData) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
     const text = (formData.get("message") as string)?.trim();
     if (!text) return;
 
@@ -64,10 +66,17 @@ export default function ChatPanel({
       addOptimisticMessage({ id: `temp-${Date.now()}`, role: "user", content: text });
       try {
         await action(formData);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Something went wrong");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Something went wrong");
       }
     });
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      e.currentTarget.form?.requestSubmit();
+    }
   }
 
   return (
@@ -127,18 +136,20 @@ export default function ChatPanel({
       </div>
       {error && <p className="px-4 pb-2 text-sm text-red-600">{error}</p>}
       <form
-        action={handleSubmit}
+        onSubmit={handleSubmit}
         className="flex gap-2 border-t border-black/[.08] p-3 dark:border-white/[.145]"
       >
         <input type="hidden" name="mode" value={mode} />
-        <input
+        <textarea
           name="message"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask BingusOS anything..."
-          className="flex-1 rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)] dark:focus:shadow-[0_0_0_3px_var(--accent-glow)]"
+          onKeyDown={handleKeyDown}
+          placeholder="Ask BingusOS anything... (Cmd/Ctrl+Enter to send)"
+          rows={2}
+          className="max-h-32 flex-1 resize-none overflow-y-auto rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)] dark:focus:shadow-[0_0_0_3px_var(--accent-glow)]"
         />
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" disabled={isPending} className="self-end">
           Send
         </Button>
       </form>
