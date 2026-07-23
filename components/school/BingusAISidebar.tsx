@@ -12,7 +12,7 @@ export default function BingusAISidebar({
   viewingPrompts: boolean;
 }) {
   return (
-    <aside className="flex w-52 shrink-0 flex-col gap-3 border-r border-black/[.08] pr-3 dark:border-white/[.145]">
+    <aside className="flex w-56 shrink-0 flex-col gap-3 border-r border-black/[.08] pr-4 dark:border-white/[.145]">
       <Link
         href="/school/bingus-ai?view=prompts"
         className={`jarvis-tap rounded-md border px-3 py-2 text-center text-xs font-medium transition-colors ${
@@ -31,20 +31,28 @@ export default function BingusAISidebar({
         + New chat
       </Link>
 
-      <div className="flex flex-1 flex-col gap-1 overflow-y-auto">
-        {chats.map((chat) => (
-          <Link
-            key={chat.id}
-            href={`/school/bingus-ai?chat=${chat.id}`}
-            className={`truncate rounded-md px-2.5 py-1.5 text-xs transition-colors ${
-              !viewingPrompts && activeChatId === chat.id
-                ? "bg-black/[.06] font-medium text-black dark:bg-white/[.1] dark:text-zinc-50"
-                : "text-zinc-700 hover:bg-black/[.04] dark:text-zinc-300 dark:hover:bg-white/[.06]"
-            }`}
-          >
-            {chat.title || "New chat"}
-          </Link>
-        ))}
+      <div className="mt-1 flex flex-1 flex-col gap-1.5 overflow-y-auto">
+        {chats.length > 0 && (
+          <span className="px-1 text-[11px] font-medium tracking-wide text-zinc-500 uppercase dark:text-zinc-500">
+            Chats
+          </span>
+        )}
+        {chats.map((chat) => {
+          const active = !viewingPrompts && activeChatId === chat.id;
+          return (
+            <Link
+              key={chat.id}
+              href={`/school/bingus-ai?chat=${chat.id}`}
+              className={`jarvis-tap truncate rounded-md border px-2.5 py-2 text-left text-xs transition-colors ${
+                active
+                  ? "border-[var(--accent)]/60 bg-black/[.04] font-medium text-black dark:bg-white/[.08] dark:text-zinc-50 dark:shadow-[0_0_8px_-3px_var(--accent-glow)]"
+                  : "border-black/[.06] text-zinc-700 hover:bg-black/[.04] dark:border-white/[.08] dark:text-zinc-300 dark:hover:bg-white/[.06]"
+              }`}
+            >
+              {chat.title || "New chat"}
+            </Link>
+          );
+        })}
       </div>
     </aside>
   );

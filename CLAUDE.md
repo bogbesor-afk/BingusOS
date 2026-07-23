@@ -130,6 +130,8 @@ The app should feel:
 
 **Light mode note:** the whole design system (glows, nebula, accent colors) is dark-mode-only by deliberate choice — light mode intentionally stays plain/undesigned. A manual light/dark/system override (which Benjamin asked about as a "basic ChatGPT setting") was left out of Settings for now, since building it properly would mean either designing a real light theme or living with a toggle that exposes an unfinished one — flagged in `FUTURE_IDEAS.md` rather than half-built.
 
+**Real bug found and fixed: the whole app was rendering in plain Arial, not the intended font.** `app/layout.tsx` correctly loads Geist Sans via `next/font/google` and `globals.css`'s `@theme inline` block correctly wires `--font-sans` to it — but `body`'s own CSS rule had a literal hardcoded `font-family: Arial, Helvetica, sans-serif`, silently overriding the custom font everywhere, the whole time. This is very likely most of what read as "plain and unfitting" fonts across the entire app, not just BingusAI. Fixed by changing that line to `font-family: var(--font-sans), Arial, Helvetica, sans-serif`. **Gotcha for next time:** after this exact kind of CSS-only fix, the dev server can serve a stale Turbopack-cached stylesheet even after a restart — if a CSS change doesn't visibly take effect, delete `.next/` before restarting rather than assuming the fix is wrong. Verified via `getComputedStyle(document.body).fontFamily` in the browser, not just visual judgment, since the visual difference between fonts can be subtle enough to miss.
+
 ---
 
 ## GitHub Repository

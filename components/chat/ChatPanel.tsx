@@ -88,14 +88,15 @@ export default function ChatPanel({
           : "rounded-xl border border-black/[.08] bg-white dark:border-white/[.145] dark:bg-zinc-950 dark:shadow-[0_0_24px_-8px_var(--accent-glow)]"
       } ${fill ? "min-h-0 flex-1" : ""}`}
     >
-      <div className="flex items-center justify-between border-b border-black/[.08] px-4 py-2 dark:border-white/[.145]">
-        <span className="text-xs text-zinc-500 dark:text-zinc-400">
+      <div className="flex items-center justify-between border-b border-black/[.08] px-4 py-2.5 dark:border-white/[.145]">
+        <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-[var(--accent)] dark:shadow-[0_0_6px_1px_var(--accent-glow)]" />
           {mode === "classic" ? "BingusOS — classic" : "BingusOS — unhinged"}
         </span>
         <button
           type="button"
           onClick={toggleMode}
-          className="rounded-full border border-black/[.08] px-2.5 py-1 text-xs text-zinc-600 transition-colors hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-400 dark:hover:bg-[#1a1a1a]"
+          className="jarvis-tap rounded-full border border-black/[.08] px-2.5 py-1 text-xs text-zinc-600 transition-colors hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-300 dark:hover:bg-white/[.06]"
         >
           {mode === "classic" ? "Go unhinged" : "Go classic"}
         </button>
@@ -106,9 +107,11 @@ export default function ChatPanel({
         }`}
       >
         {messages.length === 0 && (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Say something to get started.
-          </p>
+          <div className="flex flex-1 items-center justify-center">
+            <p className="text-sm text-zinc-500 dark:text-zinc-500">
+              Say something to get started.
+            </p>
+          </div>
         )}
         {messages.map((message) => (
           <div
@@ -140,7 +143,7 @@ export default function ChatPanel({
       {error && <p className="px-4 pb-2 text-sm text-red-600">{error}</p>}
       <form
         onSubmit={handleSubmit}
-        className="flex gap-2 border-t border-black/[.08] p-3 dark:border-white/[.145]"
+        className="flex items-stretch gap-2 border-t border-black/[.08] p-3 dark:border-white/[.145]"
       >
         <input type="hidden" name="mode" value={mode} />
         <textarea
@@ -152,7 +155,7 @@ export default function ChatPanel({
           rows={2}
           className="max-h-32 flex-1 resize-none overflow-y-auto rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)] dark:focus:shadow-[0_0_0_3px_var(--accent-glow)]"
         />
-        <Button type="submit" disabled={isPending} className="self-end">
+        <Button type="submit" disabled={isPending} fullHeight className="shrink-0 px-5">
           Send
         </Button>
       </form>

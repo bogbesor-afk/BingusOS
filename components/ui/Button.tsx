@@ -2,6 +2,7 @@ import { ButtonHTMLAttributes } from "react";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "outline";
+  fullHeight?: boolean;
 };
 
 const variants = {
@@ -13,12 +14,13 @@ const variants = {
 
 export default function Button({
   variant = "primary",
+  fullHeight = false,
   className = "",
   ...props
 }: ButtonProps) {
   return (
     <button
-      className={`jarvis-tap h-10 rounded-md px-4 text-sm font-medium transition-all disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`jarvis-tap ${fullHeight ? "h-full" : "h-10"} rounded-md px-4 text-sm font-medium transition-all disabled:opacity-50 ${variants[variant]} ${className}`}
       {...props}
     />
   );
