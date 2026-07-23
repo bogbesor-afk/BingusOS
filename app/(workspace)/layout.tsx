@@ -31,7 +31,7 @@ export default async function WorkspaceLayout({
   return (
     <div className="flex flex-1 flex-col">
       <TopBar />
-      <main className="dot-grid flex flex-1 flex-col bg-zinc-50 dark:bg-black">
+      <main className="space-bg flex flex-1 flex-col bg-zinc-50">
         {children}
       </main>
       <ChatDrawer

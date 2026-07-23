@@ -110,9 +110,11 @@ The app should feel:
 - Similar to Notion, Linear, and Apple apps
 - No clutter — everything on screen should be intentional
 
-**Design update (decided during the AI chat milestone):** the app now has a signature neon-green accent (`--accent` in `app/globals.css`), used sparingly for glow effects — the TopBar logo, active tab underline, primary button hover, a subtle dot-grid background, and especially the chat panel/floating chat button (glowing message bubbles, a pulsing "thinking" indicator, a pulsing glow on the floating chat button, an animated LED-strip line under the top bar). This only applies in dark mode; light mode stays plain. The intent is a "cool AI bot" identity concentrated on the chat/brand surfaces, not neon plastered across every CRUD screen.
+**Design update (decided during the AI chat milestone, superseded by the space theme below):** the app first had a neon-green accent. That was replaced.
 
-**Layout update (decided in the same pass):** replaced the fixed left sidebar with a Dashboard hub of glowing project tiles, plus nested Overview/Notes/Tasks/Chat tabs inside each project (and a matching Inbox area for unfiled notes/tasks). General/unfiled chat moved from a sidebar link to a floating chat button reachable from anywhere. This was a deliberate move away from the typical "ChatGPT-style sidebar" pattern, and adds a layer of depth — you enter a project to reach its notes/tasks rather than seeing everything in one flat list.
+**Space theme (current):** the accent palette is now pink/purple (`--accent` #ff4fa3, `--accent-2` #b453f0, see `app/globals.css`), used for glow effects — the TopBar logo, active nav/tab state, buttons, progress gauges, chat bubbles. The main content area (`.space-bg`) has a dark, near-black background with a faint tiled starfield and three soft nebula-colored blobs (pink/purple/red), dark mode only. Interactive tiles/buttons use a `.jarvis-tap` hover-lift + press-scale, and modals "materialize" in (fade + scale) rather than snapping open, aiming for a HUD/sci-fi feel rather than a flat neon reskin.
+
+**Layout update — moved away from both the sidebar AND an all-in-one Dashboard:** the fixed left sidebar was replaced with a Dashboard hub of glowing project tiles (see prior note), which then itself started feeling crowded once Goals and Today were added to it. Those were split into their own top-level pages (`/goals`, `/today`), reachable via icon-based category links in the TopBar (`components/TopNav.tsx`) instead of being stacked on the Dashboard. Dashboard is now scoped to just Quick Capture + Projects/Inbox. Notes/Tasks/Chat still live nested inside each project (enter a project to reach its notes/tasks). General/unfiled chat is a floating chat button reachable from anywhere, not a page. Tasks in Today render as glowing "orb" cards rather than plain rows, and marking one done animates it out and it's excluded from future fetches (visually "disappears," per Benjamin's request) — Project/Inbox Tasks tabs keep completed tasks visible (strikethrough) since that context still benefits from seeing history.
 
 ---
 
@@ -184,7 +186,8 @@ app/
       notes/page.tsx                 → Unfiled notes
       tasks/page.tsx                  → Unfiled tasks
     search/page.tsx                 → Search results across projects/notes/tasks, links into the right project or Inbox tab
-    today/page.tsx                  → Cross-project: tasks due today/overdue, plus goal progress at a glance
+    today/page.tsx                  → Cross-project: tasks due today/overdue as "orb" cards (vanish on completion), plus goal progress
+    goals/page.tsx                  → Goals hub: tile grid of every active goal + "New goal" tile
     goals/[id]/page.tsx             → One goal: progress gauge + its linked tasks (linking happens from a task's Edit form)
 lib/
   supabase/client.ts, server.ts, proxy.ts   → Supabase connections (browser, server, session-refresh)
@@ -193,7 +196,7 @@ lib/
   capture-actions.ts                  → quickCapture Server Action: AI classifies free text into a note or task and picks the project
   notes-actions.ts, tasks-actions.ts, goals-actions.ts  → CRUD Server Actions, each taking the current projectId/goalId (or null) explicitly
 components/
-  TopBar.tsx                         → Logo/home-link, search, user email, logout, animated LED-strip line
+  TopBar.tsx, TopNav.tsx              → Transparent/blurred top bar; TopNav is the icon-based Home/Today/Goals category switcher
   ui/Button.tsx, Card.tsx, Modal.tsx, Tabs.tsx, ProgressTube.tsx   → Reusable building blocks (Tabs shared by project + Inbox layouts)
   dashboard/DashboardHub.tsx, QuickCapture.tsx   → The tile-grid hub UI + the AI-sorted quick-capture bar
   chat/ChatPanel.tsx, ChatDrawer.tsx    → Chat UI (ChatPanel embeds in a tab or the floating drawer)

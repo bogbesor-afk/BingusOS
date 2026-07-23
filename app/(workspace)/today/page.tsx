@@ -21,22 +21,32 @@ export default async function TodayPage() {
   const today = todayISO();
 
   const [
-    { data: todayTasks },
+    { count: todayTotal },
+    { count: todayDone },
+    { data: todayOpenTasks },
     { data: overdueTasks },
     { data: goals },
     { data: goalTasks },
   ] = await Promise.all([
     supabase
       .from("tasks")
+      .select("id", { count: "exact", head: true })
+      .eq("due_date", today),
+    supabase
+      .from("tasks")
+      .select("id", { count: "exact", head: true })
+      .eq("due_date", today)
+      .eq("status", "done"),
+    supabase
+      .from("tasks")
       .select("id, title, status, project_id, projects(name)")
       .eq("due_date", today)
-      .order("status"),
+      .neq("status", "done"),
     supabase
       .from("tasks")
       .select("id, title, status, project_id, projects(name)")
       .lt("due_date", today)
-      .neq("status", "done")
-      .order("due_date"),
+      .neq("status", "done"),
     supabase
       .from("goals")
       .select("id, title, target_date")
@@ -48,7 +58,7 @@ export default async function TodayPage() {
   // See the note in app/(workspace)/projects/[id]/notes/page.tsx's sibling
   // history: Supabase's client mistypes a many-to-one related-table select
   // as an array without generated database types.
-  const todayList = (todayTasks ?? []) as unknown as TaskWithProject[];
+  const todayList = (todayOpenTasks ?? []) as unknown as TaskWithProject[];
   const overdueList = (overdueTasks ?? []) as unknown as TaskWithProject[];
 
   const goalCounts: Record<string, { total: number; done: number }> = {};
@@ -60,8 +70,6 @@ export default async function TodayPage() {
     goalCounts[task.goal_id] = counts;
   }
 
-  const doneToday = todayList.filter((t) => t.status === "done").length;
-
   return (
     <div className="flex flex-1 flex-col gap-8 p-8">
       <div>
@@ -69,30 +77,24 @@ export default async function TodayPage() {
           Today
         </h1>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-500">
-          What&apos;s due today, what&apos;s overdue, and how your long-term
-          goals are moving.
+          Tap a task when it&apos;s done — it&apos;ll vanish from the list.
         </p>
       </div>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-500">
-          Today&apos;s progress
-        </h2>
-        <Card className="p-6">
-          <ProgressTube
-            done={doneToday}
-            total={todayList.length}
-            label={`${doneToday}/${todayList.length} tasks done today`}
-          />
-        </Card>
-      </section>
+      <Card className="p-6">
+        <ProgressTube
+          done={todayDone ?? 0}
+          total={todayTotal ?? 0}
+          label={`${todayDone ?? 0}/${todayTotal ?? 0} tasks done today`}
+        />
+      </Card>
 
       {overdueList.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="text-sm font-medium text-red-600 dark:text-red-400">
             Overdue
           </h2>
-          <TodayTasksClient tasks={overdueList} />
+          <TodayTasksClient tasks={overdueList} colorVariant="red" />
         </section>
       )}
 
@@ -100,13 +102,7 @@ export default async function TodayPage() {
         <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-500">
           Due today
         </h2>
-        {todayList.length > 0 ? (
-          <TodayTasksClient tasks={todayList} />
-        ) : (
-          <Card className="p-6 text-center text-zinc-600 dark:text-zinc-400">
-            Nothing due today. Enjoy it.
-          </Card>
-        )}
+        <TodayTasksClient tasks={todayList} colorVariant="pink" />
       </section>
 
       <section className="flex flex-col gap-3">
@@ -115,10 +111,10 @@ export default async function TodayPage() {
             Long-term goals
           </h2>
           <Link
-            href="/dashboard"
+            href="/goals"
             className="text-xs text-zinc-500 hover:underline dark:text-zinc-500"
           >
-            Manage goals →
+            See all →
           </Link>
         </div>
         {goals && goals.length > 0 ? (
@@ -127,7 +123,7 @@ export default async function TodayPage() {
               const counts = goalCounts[goal.id] ?? { total: 0, done: 0 };
               return (
                 <Link key={goal.id} href={`/goals/${goal.id}`}>
-                  <Card className="tile-glow flex flex-col gap-3 p-6">
+                  <Card className="tile-glow jarvis-tap flex flex-col gap-3 p-6">
                     <span className="font-medium text-black dark:text-zinc-50">
                       {goal.title}
                     </span>
@@ -139,7 +135,11 @@ export default async function TodayPage() {
           </div>
         ) : (
           <Card className="p-6 text-center text-zinc-600 dark:text-zinc-400">
-            No long-term goals yet. Add one from the Dashboard.
+            No long-term goals yet.{" "}
+            <Link href="/goals" className="underline">
+              Add one
+            </Link>
+            .
           </Card>
         )}
       </section>

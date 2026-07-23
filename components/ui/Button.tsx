@@ -18,7 +18,7 @@ export default function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`h-10 rounded-md px-4 text-sm font-medium transition-all disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`jarvis-tap h-10 rounded-md px-4 text-sm font-medium transition-all disabled:opacity-50 ${variants[variant]} ${className}`}
       {...props}
     />
   );

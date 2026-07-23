@@ -13,7 +13,7 @@ export default function ProgressTube({
     <div className="flex flex-col gap-1.5">
       <div className="h-3 w-full overflow-hidden rounded-full border border-black/[.08] bg-black/[.04] dark:border-white/[.145] dark:bg-white/[.05]">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-zinc-400 to-zinc-600 transition-[width] duration-500 dark:from-[var(--accent)] dark:to-emerald-300 dark:shadow-[0_0_10px_1px_var(--accent-glow)]"
+          className="h-full rounded-full bg-gradient-to-r from-zinc-400 to-zinc-600 transition-[width] duration-500 dark:from-[var(--accent-2)] dark:to-[var(--accent)] dark:shadow-[0_0_10px_1px_var(--accent-glow)]"
           style={{
             width: `${pct}%`,
             backgroundImage:

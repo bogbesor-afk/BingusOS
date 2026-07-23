@@ -1,7 +1,7 @@
 "use client";
 
-import { useTransition } from "react";
-import Card from "@/components/ui/Card";
+import { useState, useTransition } from "react";
+import TaskOrbCard from "@/components/tasks/TaskOrbCard";
 import { toggleTaskStatus } from "@/lib/tasks-actions";
 
 type Task = {
@@ -12,40 +12,48 @@ type Task = {
   projects: { name: string } | null;
 };
 
-export default function TodayTasksClient({ tasks }: { tasks: Task[] }) {
-  const [isPending, startTransition] = useTransition();
+export default function TodayTasksClient({
+  tasks,
+  colorVariant = "pink",
+}: {
+  tasks: Task[];
+  colorVariant?: "pink" | "purple" | "red";
+}) {
+  const [visible, setVisible] = useState(tasks);
+  const [warping, setWarping] = useState<Set<string>>(new Set());
+  const [, startTransition] = useTransition();
 
-  function handleToggle(task: Task) {
+  function handleComplete(task: Task) {
+    setWarping((prev) => new Set(prev).add(task.id));
     startTransition(() => {
-      toggleTaskStatus(task.id, task.project_id, task.status !== "done");
+      toggleTaskStatus(task.id, task.project_id, true);
     });
+    setTimeout(() => {
+      setVisible((prev) => prev.filter((t) => t.id !== task.id));
+    }, 400);
+  }
+
+  if (visible.length === 0) {
+    return (
+      <div className="rounded-xl border border-black/[.08] bg-white p-6 text-center text-sm text-zinc-600 dark:border-white/[.145] dark:bg-zinc-950 dark:text-zinc-400">
+        All clear.
+      </div>
+    );
   }
 
   return (
-    <Card className="divide-y divide-black/[.08] dark:divide-white/[.145]">
-      {tasks.map((task) => (
-        <div key={task.id} className="flex items-center gap-3 px-4 py-3">
-          <input
-            type="checkbox"
-            checked={task.status === "done"}
-            onChange={() => handleToggle(task)}
-            disabled={isPending}
-            className="h-4 w-4 shrink-0 rounded border-black/20 dark:border-white/20"
-          />
-          <span
-            className={`flex-1 text-sm ${
-              task.status === "done"
-                ? "text-zinc-400 line-through dark:text-zinc-600"
-                : "text-black dark:text-zinc-50"
-            }`}
-          >
-            {task.title}
-          </span>
-          <span className="text-xs text-zinc-500 dark:text-zinc-500">
-            {task.projects?.name ?? "Inbox"}
-          </span>
-        </div>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {visible.map((task) => (
+        <TaskOrbCard
+          key={task.id}
+          title={task.title}
+          caption={task.projects?.name ?? "Inbox"}
+          done={false}
+          colorVariant={colorVariant}
+          onToggle={() => handleComplete(task)}
+          className={warping.has(task.id) ? "orb-warp-out" : ""}
+        />
       ))}
-    </Card>
+    </div>
   );
 }
