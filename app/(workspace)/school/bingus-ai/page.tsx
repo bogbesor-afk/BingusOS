@@ -55,7 +55,7 @@ export default async function BingusAIPage({
       ).data;
 
   return (
-    <div className="flex min-h-0 flex-1 gap-6">
+    <div className="flex min-h-0 flex-1 gap-6 rounded-xl border border-black/[.08] bg-white p-4 dark:border-white/[.145] dark:bg-zinc-950">
       {sidebar}
       {viewingPrompts ? (
         <div className="min-h-0 flex-1 overflow-y-auto">

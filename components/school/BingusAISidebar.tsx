@@ -12,7 +12,7 @@ export default function BingusAISidebar({
   viewingPrompts: boolean;
 }) {
   return (
-    <aside className="flex w-56 shrink-0 flex-col gap-3 border-r border-black/[.06] pr-4 dark:border-white/[.08]">
+    <aside className="flex w-56 shrink-0 flex-col gap-3 border-r border-black/[.08] pr-4 dark:border-white/[.145]">
       <Link
         href="/school/bingus-ai?view=prompts"
         className={`jarvis-tap rounded-md border px-3 py-2 text-center text-xs font-medium transition-colors ${

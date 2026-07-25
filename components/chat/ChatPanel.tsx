@@ -84,12 +84,12 @@ export default function ChatPanel({
     <div
       className={`flex flex-col overflow-hidden ${
         bare
-          ? "rounded-2xl border border-black/[.06] bg-white/60 backdrop-blur-sm dark:border-white/[.10] dark:bg-white/[.03] dark:shadow-[0_0_40px_-14px_var(--accent-glow)]"
+          ? ""
           : "rounded-xl border border-black/[.08] bg-white dark:border-white/[.145] dark:bg-zinc-950 dark:shadow-[0_0_24px_-8px_var(--accent-glow)]"
       } ${fill ? "min-h-0 flex-1" : ""}`}
     >
-      <div className="flex items-center justify-between border-b border-black/[.06] px-4 py-2.5 dark:border-white/[.08]">
-        <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-[var(--accent)] dark:[text-shadow:0_0_10px_var(--accent-glow)]">
+      <div className="flex items-center justify-between border-b border-black/[.08] px-4 py-2.5 dark:border-white/[.145]">
+        <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300">
           <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-[var(--accent)] dark:shadow-[0_0_6px_1px_var(--accent-glow)]" />
           {mode === "classic" ? "BingusOS — classic" : "BingusOS — unhinged"}
         </span>
@@ -116,28 +116,13 @@ export default function ChatPanel({
         {messages.map((message) => (
           <div
             key={message.id}
-            className={`flex max-w-[80%] flex-col gap-1 ${
-              message.role === "user" ? "self-end items-end" : "self-start items-start"
+            className={`max-w-[80%] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm ${
+              message.role === "user"
+                ? "self-end bg-foreground text-background"
+                : "self-start bg-black/[.05] text-black dark:border dark:border-[var(--accent)]/30 dark:bg-white/[.08] dark:text-zinc-50 dark:shadow-[0_0_10px_-4px_var(--accent-glow)]"
             }`}
           >
-            <span
-              className={`px-1 text-[10px] font-medium tracking-wide uppercase ${
-                message.role === "user"
-                  ? "text-zinc-400 dark:text-zinc-500"
-                  : "text-zinc-400 dark:text-[var(--accent)]/80"
-              }`}
-            >
-              {message.role === "user" ? "You" : "Bingus"}
-            </span>
-            <div
-              className={`whitespace-pre-wrap rounded-lg px-3 py-2 text-sm ${
-                message.role === "user"
-                  ? "bg-foreground text-background"
-                  : "bg-black/[.05] text-black dark:border dark:border-[var(--accent)]/30 dark:bg-white/[.08] dark:text-zinc-50 dark:shadow-[0_0_10px_-4px_var(--accent-glow)]"
-              }`}
-            >
-              {message.content}
-            </div>
+            {message.content}
           </div>
         ))}
         {isPending && (
@@ -158,11 +143,7 @@ export default function ChatPanel({
       {error && <p className="px-4 pb-2 text-sm text-red-600">{error}</p>}
       <form
         onSubmit={handleSubmit}
-        className={`flex items-stretch gap-2 border-t p-3 ${
-          bare
-            ? "border-black/[.06] dark:border-white/[.08]"
-            : "border-black/[.08] dark:border-white/[.145]"
-        }`}
+        className="flex items-stretch gap-2 border-t border-black/[.08] p-3 dark:border-white/[.145]"
       >
         <input type="hidden" name="mode" value={mode} />
         <textarea
@@ -172,11 +153,7 @@ export default function ChatPanel({
           onKeyDown={handleKeyDown}
           placeholder="Ask BingusOS anything... (Shift+Enter for a new line)"
           rows={2}
-          className={`max-h-32 flex-1 resize-none overflow-y-auto rounded-md border px-3 py-2 text-sm outline-none focus:border-black/40 dark:text-zinc-50 dark:focus:border-[var(--accent)] dark:focus:shadow-[0_0_0_3px_var(--accent-glow)] ${
-            bare
-              ? "border-black/[.08] dark:border-white/[.10] dark:bg-black/30"
-              : "border-black/[.08] dark:border-white/[.145] dark:bg-black"
-          }`}
+          className="max-h-32 flex-1 resize-none overflow-y-auto rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)] dark:focus:shadow-[0_0_0_3px_var(--accent-glow)]"
         />
         <Button type="submit" disabled={isPending} fullHeight className="shrink-0 px-5">
           Send
