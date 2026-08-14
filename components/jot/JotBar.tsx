@@ -56,7 +56,7 @@ export default function JotBar({
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Tell BingusOS anything..."
+          placeholder="Tell BingusSchool anything..."
           className={`flex-1 rounded-md border border-black/[.08] outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)] dark:focus:shadow-[0_0_0_3px_var(--accent-glow)] ${
             large ? "px-4 py-3 text-base" : "px-3 py-2 text-sm"
           }`}

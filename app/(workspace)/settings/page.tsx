@@ -11,7 +11,7 @@ export default async function SettingsPage() {
           Settings
         </h1>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Personalize how BingusOS looks and how the AI behaves.
+          Personalize how BingusSchool looks and how the AI behaves.
         </p>
       </div>
       <SettingsForm settings={settings} />

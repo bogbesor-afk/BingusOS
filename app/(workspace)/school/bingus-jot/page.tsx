@@ -9,7 +9,7 @@ export default function BingusJotPage() {
           BingusJot
         </h1>
         <p className="mx-auto mb-6 max-w-md text-sm text-zinc-500 dark:text-zinc-300">
-          Tell BingusOS anything school-related — it&apos;ll figure out if
+          Tell BingusSchool anything school-related — it&apos;ll figure out if
           it&apos;s a note or a task. This stays in School only.
         </p>
         <JotBar category="school" size="lg" />

@@ -1,11 +1,11 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { CATEGORY_HOME_PATHS, type Category } from "@/lib/categories";
 import { revalidatePath } from "next/cache";
 
 export async function deleteTask(id: string, category: Category) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const { error } = await supabase.from("tasks").delete().eq("id", id);
 
@@ -19,7 +19,7 @@ export async function toggleTaskStatus(
   category: Category,
   done: boolean
 ) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const { error } = await supabase
     .from("tasks")

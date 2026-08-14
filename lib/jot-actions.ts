@@ -1,9 +1,10 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, getOwnerUserId } from "@/lib/supabase/admin";
 import { openai, CHAT_MODEL } from "@/lib/openai";
 import { CATEGORY_HOME_PATHS, getOrCreateCategoryProject, type Category } from "@/lib/categories";
 import { revalidatePath } from "next/cache";
+import { localISODate } from "@/lib/dates";
 
 export type JotResult = {
   type: "note" | "task";
@@ -15,24 +16,21 @@ export async function categoryCapture(
   category: Category,
   formData: FormData
 ): Promise<JotResult> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
+  const supabase = createAdminClient();
+  const ownerId = await getOwnerUserId();
 
   const text = (formData.get("text") as string)?.trim();
   if (!text) throw new Error("Nothing to save");
 
-  const projectId = await getOrCreateCategoryProject(supabase, user.id, category);
+  const projectId = await getOrCreateCategoryProject(supabase, ownerId, category);
   const isSchool = category === "school";
 
   const now = new Date();
-  const todayISO = now.toISOString().slice(0, 10);
+  const todayISO = localISODate(now);
   const todayWeekday = now.toLocaleDateString("en-US", { weekday: "long" });
 
   const instructions =
-    "You are a fast note/task classifier for BingusOS. Given a short piece of text the user just jotted down, decide whether it is better saved as a NOTE (information to remember) or a TASK (something to do, especially if it mentions a deadline or action verb). Always call exactly one tool." +
+    "You are a fast note/task classifier for BingusSchool. Given a short piece of text the user just jotted down, decide whether it is better saved as a NOTE (information to remember) or a TASK (something to do, especially if it mentions a deadline or action verb). Always call exactly one tool." +
     (isSchool
       ? " If it's a task, also identify which school subject it belongs to (e.g. Math, English, Science, History), or null if unclear."
       : "") +
@@ -101,7 +99,7 @@ export async function categoryCapture(
 
   if (call.name === "save_as_task") {
     const { error } = await supabase.from("tasks").insert({
-      user_id: user.id,
+      user_id: ownerId,
       project_id: projectId,
       title: args.title,
       due_date: args.due_date || todayISO,
@@ -110,7 +108,7 @@ export async function categoryCapture(
     if (error) throw new Error(error.message);
   } else {
     const { error } = await supabase.from("notes").insert({
-      user_id: user.id,
+      user_id: ownerId,
       project_id: projectId,
       title: args.title || null,
       content: args.content,

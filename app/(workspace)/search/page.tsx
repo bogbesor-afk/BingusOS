@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import Link from "next/link";
 import Card from "@/components/ui/Card";
 import type { Category } from "@/lib/categories";
@@ -17,13 +17,8 @@ type TaskResult = {
   projects: { category: Category } | null;
 };
 
-function categoryHref(category: Category | undefined, kind: "note" | "task") {
-  if (category === "school") {
-    return kind === "task" ? "/school/college-bingus" : "/school/bingus-jot";
-  }
-  if (category === "life") return "/life";
-  if (category === "work") return "/work";
-  return "/dashboard";
+function categoryHref(kind: "note" | "task") {
+  return kind === "task" ? "/school/college-bingus" : "/school/bingus-jot";
 }
 
 export default async function SearchPage({
@@ -47,7 +42,7 @@ export default async function SearchPage({
     );
   }
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   // Commas and parentheses have special meaning in Supabase's .or() filter
   // syntax, so strip them to keep arbitrary typed text from breaking the query.
   const safeQuery = query.replace(/[,()]/g, "");
@@ -92,7 +87,7 @@ export default async function SearchPage({
             {notes.map((note) => (
               <Link
                 key={note.id}
-                href={categoryHref(note.projects?.category, "note")}
+                href={categoryHref("note")}
               >
                 <Card className="tile-glow p-4">
                   <p className="font-medium text-black dark:text-zinc-50">
@@ -119,7 +114,7 @@ export default async function SearchPage({
             {tasks.map((task) => (
               <Link
                 key={task.id}
-                href={categoryHref(task.projects?.category, "task")}
+                href={categoryHref("task")}
               >
                 <Card className="tile-glow flex items-center justify-between p-4">
                   <span className="text-black dark:text-zinc-50">

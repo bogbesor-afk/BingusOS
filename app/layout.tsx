@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BingusOS",
+  title: "BingusSchool",
   description: "Your AI-powered personal workspace.",
 };
 

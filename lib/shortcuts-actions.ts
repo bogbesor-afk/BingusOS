@@ -1,15 +1,12 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, getOwnerUserId } from "@/lib/supabase/admin";
 import { CATEGORY_HOME_PATHS, type Category } from "@/lib/categories";
 import { revalidatePath } from "next/cache";
 
 export async function createShortcut(category: Category, formData: FormData) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
+  const supabase = createAdminClient();
+  const ownerId = await getOwnerUserId();
 
   const label = (formData.get("label") as string)?.trim();
   const url = (formData.get("url") as string)?.trim();
@@ -18,7 +15,7 @@ export async function createShortcut(category: Category, formData: FormData) {
   if (!label || !url) throw new Error("Label and link are required");
 
   const { error } = await supabase.from("link_shortcuts").insert({
-    user_id: user.id,
+    user_id: ownerId,
     category,
     label,
     url,
@@ -31,7 +28,7 @@ export async function createShortcut(category: Category, formData: FormData) {
 }
 
 export async function deleteShortcut(id: string, category: Category) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const { error } = await supabase.from("link_shortcuts").delete().eq("id", id);
 

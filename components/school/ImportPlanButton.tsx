@@ -47,7 +47,7 @@ export default function ImportPlanButton() {
         </h2>
         <p className="mb-4 text-xs text-zinc-500 dark:text-zinc-400">
           Paste a link to a syllabus or course page, or upload a PDF -
-          BingusOS reads it and adds a dated schedule to your calendar.
+          BingusSchool reads it and adds a dated schedule to your calendar.
         </p>
 
         <div className="mb-4 flex gap-1 self-start rounded-full border border-black/[.08] p-1 dark:border-white/[.145]">

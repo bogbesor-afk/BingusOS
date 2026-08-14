@@ -113,37 +113,12 @@ export default function SettingsForm({ settings }: { settings: UserSettings }) {
 
           <Card className="flex flex-col gap-4 p-4">
             <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              Per-category instructions (optional, added on top of the above)
+              School instructions (optional, added on top of the above)
             </p>
             <div>
-              <label className="mb-1 block text-xs text-zinc-500 dark:text-zinc-400">
-                School
-              </label>
               <textarea
                 name="school_instructions"
                 defaultValue={settings.school_instructions ?? ""}
-                rows={2}
-                className="w-full rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)]"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs text-zinc-500 dark:text-zinc-400">
-                Life
-              </label>
-              <textarea
-                name="life_instructions"
-                defaultValue={settings.life_instructions ?? ""}
-                rows={2}
-                className="w-full rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)]"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs text-zinc-500 dark:text-zinc-400">
-                Work
-              </label>
-              <textarea
-                name="work_instructions"
-                defaultValue={settings.work_instructions ?? ""}
                 rows={2}
                 className="w-full rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)]"
               />

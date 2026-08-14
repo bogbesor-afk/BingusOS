@@ -1,10 +1,11 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, getOwnerUserId } from "@/lib/supabase/admin";
 import { openai, CHAT_MODEL } from "@/lib/openai";
 import { getOrCreateCategoryProject } from "@/lib/categories";
 import { revalidatePath } from "next/cache";
 import { extractText } from "unpdf";
+import { localISODate } from "@/lib/dates";
 
 const MAX_CHARS = 15000;
 const MAX_PDF_BYTES = 15 * 1024 * 1024; // 15MB
@@ -45,11 +46,8 @@ export type ImportPlanResult = { count: number };
 // dated tasks on the School calendar, using the same date-inference
 // approach (today as anchor) as every other AI scheduling path in the app.
 export async function importPlan(formData: FormData): Promise<ImportPlanResult> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
+  const supabase = createAdminClient();
+  const ownerId = await getOwnerUserId();
 
   const url = (formData.get("url") as string)?.trim();
   const file = formData.get("file") as File | null;
@@ -67,10 +65,10 @@ export async function importPlan(formData: FormData): Promise<ImportPlanResult> 
   if (!text) throw new Error("Couldn't find any readable text there.");
   if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS);
 
-  const projectId = await getOrCreateCategoryProject(supabase, user.id, "school");
+  const projectId = await getOrCreateCategoryProject(supabase, ownerId, "school");
 
   const now = new Date();
-  const todayISO = now.toISOString().slice(0, 10);
+  const todayISO = localISODate(now);
   const todayWeekday = now.toLocaleDateString("en-US", { weekday: "long" });
 
   const instructions = `You extract a dated schedule of action items from a school document (like a syllabus or course plan) so it can be added to a calendar. Today is ${todayWeekday}, ${todayISO}. For each distinct item, give a short title, a school subject if identifiable (e.g. Math, English, Science - or null if unclear), and a due_date in YYYY-MM-DD format. Compute due_date using today as the anchor: if the text gives an explicit date, use it; if it gives a week number or relative timeframe (e.g. "Week 3", "two weeks in"), count forward from today; if you truly cannot infer any date for an item, use today's date rather than skipping it. Only extract genuine action items or deadlines (readings, assignments, exams, project due dates) - skip pure background or policy text. Call the tool once with the full list of items you find.`;
@@ -127,7 +125,7 @@ export async function importPlan(formData: FormData): Promise<ImportPlanResult> 
   }
 
   const rows = items.map((item) => ({
-    user_id: user.id,
+    user_id: ownerId,
     project_id: projectId,
     title: item.title,
     due_date: item.due_date || todayISO,

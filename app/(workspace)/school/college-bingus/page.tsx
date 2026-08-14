@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, getOwnerUserId } from "@/lib/supabase/admin";
 import { getOrCreateCategoryProject } from "@/lib/categories";
 import Link from "next/link";
 import WeeklyCalendar from "@/components/school/WeeklyCalendar";
@@ -55,12 +55,10 @@ export default async function CollegeBingusPage({
   const isMonthView = view === "month";
   const todayISO = localISODate(new Date());
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const ownerId = await getOwnerUserId();
 
-  const projectId = await getOrCreateCategoryProject(supabase, user!.id, "school");
+  const projectId = await getOrCreateCategoryProject(supabase, ownerId, "school");
   const weekDates = weekDatesFor(offset);
   const monthRange = isMonthView ? monthRangeFor(monthOffset) : null;
 
