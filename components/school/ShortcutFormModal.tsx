@@ -30,7 +30,7 @@ export default function ShortcutFormModal({
 
   return (
     <Modal open={open} onClose={onClose}>
-      <h2 className="mb-4 text-lg font-semibold text-black dark:text-zinc-50">
+      <h2 className="led-underline mb-4 text-lg font-semibold text-black dark:text-zinc-50">
         New link
       </h2>
       <form action={handleSubmit} className="flex flex-col gap-3">

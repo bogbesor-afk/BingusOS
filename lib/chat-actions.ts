@@ -63,6 +63,8 @@ function buildInstructions(context: {
   tasks: { title: string; status: string; due_date: string | null }[];
   globalInstructions: string | null;
   categoryInstructions: string | null;
+  todayISO: string;
+  todayWeekday: string;
 }) {
   let instructions =
     PERSONALITIES[context.mode] +
@@ -88,6 +90,8 @@ function buildInstructions(context: {
     instructions += `\n\nCurrent project: "${context.project.name}"${
       context.project.description ? ` - ${context.project.description}` : ""
     }\n\nNotes in this project:\n${notesList}\n\nTasks in this project:\n${tasksList}\n\nWhen the user asks you to create a task or note without saying otherwise, it belongs to this project.`;
+
+    instructions += `\n\nToday is ${context.todayWeekday}, ${context.todayISO}. Due-date rules whenever you create a task: if they gave a specific date, use it; if they gave a timeframe (e.g. "over the next 5 days", "before Friday"), spread items across sensible dates within it using today as the anchor; if they named a weekday with no date, use the soonest occurrence of that weekday on or after today; if nothing about timing is mentioned, use today's date. due_date should almost never be null.\n\nWhen the user asks you to make a plan, schedule, or routine (e.g. "make me a study plan", "help me plan out finals week") that breaks down into multiple action items, do NOT call create_task right away. First reply in chat laying out the plan - each item and the date you'd give it - and ask if they want it added to their calendar. Only call create_task, once per item, after they confirm in a later message. If they ask for changes, revise the plan in chat and confirm again before creating anything. This confirm-first rule is only for multi-item plans - a simple one-off ask like "remind me to call the dentist tomorrow" can still be created immediately, no need to confirm that.`;
   }
 
   if (context.globalInstructions) {
@@ -159,6 +163,7 @@ async function runTurn(
           ? settings?.work_instructions
           : null;
 
+  const now = new Date();
   const instructions = buildInstructions({
     mode,
     project,
@@ -166,6 +171,8 @@ async function runTurn(
     tasks,
     globalInstructions: settings?.global_instructions ?? null,
     categoryInstructions: categoryInstructions ?? null,
+    todayISO: now.toISOString().slice(0, 10),
+    todayWeekday: now.toLocaleDateString("en-US", { weekday: "long" }),
   });
 
   const input = (history ?? []).map((m) => ({
@@ -196,7 +203,7 @@ async function runTurn(
           user_id: userId,
           project_id: projectId,
           title: args.title,
-          due_date: args.due_date || null,
+          due_date: args.due_date || now.toISOString().slice(0, 10),
           subject: args.subject || null,
         });
         result = error ? `Failed: ${error.message}` : "Task created.";
@@ -245,44 +252,15 @@ async function runTurn(
 function revalidateSchoolAndSearch() {
   revalidatePath("/school/bingus-jot");
   revalidatePath("/school/college-bingus");
-  revalidatePath("/school/bingus-ai");
   revalidatePath("/life");
+  revalidatePath("/life/bingus-things");
+  revalidatePath("/life/bingus-ai");
+  revalidatePath("/life/bingus-calendar");
   revalidatePath("/work");
+  revalidatePath("/work/bingus-inventory");
+  revalidatePath("/work/bingus-profit");
+  revalidatePath("/work/bingus-ai");
   revalidatePath("/search");
-}
-
-// Used by the floating chat drawer (general assistant, not tied to a
-// category). There's exactly one of these per user.
-export async function sendChatMessage(projectId: string | null, formData: FormData) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
-
-  const text = (formData.get("message") as string)?.trim();
-  if (!text) return;
-
-  const mode = formData.get("mode") === "unhinged" ? "unhinged" : "classic";
-
-  const base = supabase.from("chats").select("id").eq("user_id", user.id);
-  const { data: existing } = await (
-    projectId ? base.eq("project_id", projectId) : base.is("project_id", null)
-  ).maybeSingle();
-
-  let chatId = existing?.id;
-  if (!chatId) {
-    const { data: created, error } = await supabase
-      .from("chats")
-      .insert({ user_id: user.id, project_id: projectId })
-      .select("id")
-      .single();
-    if (error) throw new Error(error.message);
-    chatId = created.id;
-  }
-
-  await runTurn(supabase, user.id, chatId, projectId, mode, text);
-  revalidateSchoolAndSearch();
 }
 
 // Used by BingusAI's chat-history sidebar: each conversation is its own
@@ -318,7 +296,7 @@ export async function sendMessageToChat(chatId: string, formData: FormData) {
     await supabase.from("chats").update({ title }).eq("id", chatId);
   }
 
-  revalidatePath("/school/bingus-ai");
+  revalidateSchoolAndSearch();
 }
 
 export async function createChat(projectId: string) {

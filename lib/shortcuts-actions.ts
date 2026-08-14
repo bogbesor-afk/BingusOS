@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import type { Category } from "@/lib/categories";
+import { CATEGORY_HOME_PATHS, type Category } from "@/lib/categories";
 import { revalidatePath } from "next/cache";
 
 export async function createShortcut(category: Category, formData: FormData) {
@@ -27,7 +27,7 @@ export async function createShortcut(category: Category, formData: FormData) {
 
   if (error) throw new Error(error.message);
 
-  revalidatePath(`/${category}/college-bingus`);
+  CATEGORY_HOME_PATHS[category].forEach((p) => revalidatePath(p));
 }
 
 export async function deleteShortcut(id: string, category: Category) {
@@ -37,5 +37,5 @@ export async function deleteShortcut(id: string, category: Category) {
 
   if (error) throw new Error(error.message);
 
-  revalidatePath(`/${category}/college-bingus`);
+  CATEGORY_HOME_PATHS[category].forEach((p) => revalidatePath(p));
 }

@@ -11,10 +11,12 @@ import {
 } from "@/lib/settings-actions";
 
 const ACCENT_OPTIONS: { key: AccentColor; label: string; swatch: string }[] = [
-  { key: "pink", label: "Pink / Purple", swatch: "linear-gradient(135deg, #ff4fa3, #b453f0)" },
-  { key: "green", label: "Green", swatch: "linear-gradient(135deg, #39ff8f, #10b981)" },
-  { key: "blue", label: "Blue", swatch: "linear-gradient(135deg, #38bdf8, #6366f1)" },
-  { key: "orange", label: "Orange / Red", swatch: "linear-gradient(135deg, #fb923c, #ef4444)" },
+  { key: "thestrongest", label: "The Strongest", swatch: "linear-gradient(135deg, #f5c400, #1a1a1a)" },
+  { key: "hysteric", label: "Hysteric Glamour", swatch: "linear-gradient(135deg, #e0332e, #3b6bd6)" },
+  { key: "erd", label: "ERD", swatch: "linear-gradient(135deg, #e8e6e1, #8a8a86)" },
+  { key: "supreme", label: "Supreme", swatch: "linear-gradient(135deg, #e2231a, #f5f5f4)" },
+  { key: "nofaith", label: "No Faith", swatch: "linear-gradient(135deg, #e5ddd0, #5c1a22)" },
+  { key: "stussy", label: "Stussy", swatch: "linear-gradient(135deg, #f0efe9, #3f6c85)" },
 ];
 
 export default function SettingsForm({ settings }: { settings: UserSettings }) {
@@ -52,15 +54,15 @@ export default function SettingsForm({ settings }: { settings: UserSettings }) {
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
         <div>
-          <h2 className="text-base font-semibold text-black dark:text-zinc-50">
+          <h2 className="led-underline text-base font-semibold text-black dark:text-zinc-50">
             Appearance
           </h2>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Pick the accent color used for glows, buttons, and highlights
-            throughout the app (dark mode).
+            Pick a palette for the accent color used in glows, buttons, and
+            highlights throughout the app (dark mode).
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           {ACCENT_OPTIONS.map((option) => (
             <button
               key={option.key}
@@ -85,7 +87,7 @@ export default function SettingsForm({ settings }: { settings: UserSettings }) {
 
       <section className="flex flex-col gap-3">
         <div>
-          <h2 className="text-base font-semibold text-black dark:text-zinc-50">
+          <h2 className="led-underline text-base font-semibold text-black dark:text-zinc-50">
             How Bingus should talk
           </h2>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">

@@ -8,7 +8,7 @@ export default function SchoolLayout({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="px-6 pt-6">
-        <h1 className="text-lg font-semibold text-black dark:text-zinc-50">
+        <h1 className="led-underline text-lg font-semibold text-black dark:text-zinc-50">
           School
         </h1>
       </div>
@@ -17,7 +17,6 @@ export default function SchoolLayout({
           tabs={[
             { href: "/school/bingus-jot", label: "BingusJot" },
             { href: "/school/college-bingus", label: "CollegeBingus" },
-            { href: "/school/bingus-ai", label: "BingusAI" },
           ]}
         />
       </div>

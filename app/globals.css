@@ -6,48 +6,78 @@
   --accent: #ec4899;
   --accent-2: #a855f7;
   --accent-glow: rgba(236, 72, 153, 0.45);
+  /* Live cursor position, updated by CursorGlow.tsx on mousemove. Defaults
+     keep the spotlight roughly centered before the first mouse move. */
+  --cursor-x: 50vw;
+  --cursor-y: 40vh;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-quicksand);
   --font-mono: var(--font-geist-mono);
 }
 
+/* Charcoal, not void-black - a "light black" surface regardless of theme.
+   Accent colors are drawn from designer streetwear palettes rather than a
+   generic color wheel, and show up as sharp thin LED-style lines or a
+   solid stamped block, never a soft ambient tint or bloom. */
 @media (prefers-color-scheme: dark) {
   :root,
-  [data-accent="pink"] {
-    --background: #0a0612;
-    --foreground: #f1e9f7;
-    --accent: #ff4fa3;
-    --accent-2: #b453f0;
-    --accent-glow: rgba(255, 79, 163, 0.55);
+  [data-accent="thestrongest"] {
+    /* The Strongest (La Paz, Bolivia) - yellow / black / white */
+    --background: #0a0a0a;
+    --foreground: #f5f5f4;
+    --accent: #f5c400;
+    --accent-2: #1a1a1a;
+    --accent-glow: rgba(245, 196, 0, 0.2);
   }
 
-  [data-accent="green"] {
-    --background: #04120c;
-    --foreground: #eafff5;
-    --accent: #39ff8f;
-    --accent-2: #10b981;
-    --accent-glow: rgba(57, 255, 143, 0.55);
+  [data-accent="hysteric"] {
+    /* Hysteric Glamour - white / red / blue */
+    --background: #0a0a0a;
+    --foreground: #f5f5f4;
+    --accent: #e0332e;
+    --accent-2: #3b6bd6;
+    --accent-glow: rgba(224, 51, 46, 0.18);
   }
 
-  [data-accent="blue"] {
-    --background: #05091a;
-    --foreground: #eaf3ff;
-    --accent: #38bdf8;
-    --accent-2: #6366f1;
-    --accent-glow: rgba(56, 189, 248, 0.55);
+  [data-accent="erd"] {
+    /* ERD - white / black / grey */
+    --background: #0a0a0a;
+    --foreground: #f5f5f4;
+    --accent: #e8e6e1;
+    --accent-2: #8a8a86;
+    --accent-glow: rgba(232, 230, 225, 0.16);
   }
 
-  [data-accent="orange"] {
-    --background: #150a05;
-    --foreground: #fff2ea;
-    --accent: #fb923c;
-    --accent-2: #ef4444;
-    --accent-glow: rgba(251, 146, 60, 0.55);
+  [data-accent="supreme"] {
+    /* Supreme - red / white / black */
+    --background: #0a0a0a;
+    --foreground: #f5f5f4;
+    --accent: #e2231a;
+    --accent-2: #f5f5f4;
+    --accent-glow: rgba(226, 35, 26, 0.2);
+  }
+
+  [data-accent="nofaith"] {
+    /* No Faith - bone / deep maroon, gothic minimal */
+    --background: #0a0a0a;
+    --foreground: #f5f5f4;
+    --accent: #e5ddd0;
+    --accent-2: #5c1a22;
+    --accent-glow: rgba(229, 221, 208, 0.16);
+  }
+
+  [data-accent="stussy"] {
+    /* Stussy - white / ocean blue, surf heritage */
+    --background: #0a0a0a;
+    --foreground: #f5f5f4;
+    --accent: #f0efe9;
+    --accent-2: #3f6c85;
+    --accent-glow: rgba(240, 239, 233, 0.16);
   }
 }
 
@@ -78,47 +108,122 @@ body {
   }
 }
 
+@keyframes led-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.4);
+  }
+}
+
 .led-strip {
   height: 2px;
+  opacity: 1;
   background: linear-gradient(
     90deg,
     transparent,
-    var(--accent-2),
+    var(--accent),
+    rgba(255, 255, 255, 0.95),
     var(--accent),
     transparent
   );
   background-size: 200% 100%;
-  animation: led-shimmer 3s linear infinite;
+  animation:
+    led-shimmer 3.5s linear infinite,
+    led-pulse 2.2s ease-in-out infinite;
+  box-shadow: 0 0 12px 1px var(--accent-glow);
 }
 
 .glow-dot {
   animation: pulse-glow 1.4s ease-in-out infinite;
 }
 
-/* Deep-space background: a faint tiled starfield plus three soft, large
-   nebula-colored blobs. Dark mode only — light mode stays plain white. */
-.space-bg {
-  background-color: var(--background);
+/* A tight, moving LED underline for headings - hugs the text itself
+   (inline-block) rather than stretching full width, like a small label
+   flourish. Dark mode only. */
+.led-underline {
+  position: relative;
+  display: inline-block;
 }
 
 @media (prefers-color-scheme: dark) {
-  .space-bg {
-    background-image:
-      radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
-      radial-gradient(1px 1px at 65% 15%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 80% 60%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
-      radial-gradient(1px 1px at 40% 80%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
-      radial-gradient(1px 1px at 90% 85%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 10% 65%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
-      radial-gradient(650px circle at 12% 15%, rgba(255, 79, 163, 0.14), transparent 60%),
-      radial-gradient(750px circle at 88% 78%, rgba(180, 83, 240, 0.16), transparent 60%),
-      radial-gradient(550px circle at 60% 5%, rgba(244, 63, 94, 0.09), transparent 60%);
-    background-repeat:
-      repeat, repeat, repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
-    background-size:
-      200px 200px, 250px 250px, 300px 300px, 220px 220px, 260px 260px, 280px 280px,
-      auto, auto, auto;
-    background-attachment: fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed;
+  .led-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -5px;
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--accent),
+      rgba(255, 255, 255, 0.95),
+      var(--accent),
+      transparent
+    );
+    background-size: 200% 100%;
+    animation:
+      led-shimmer 3s linear infinite,
+      led-pulse 2s ease-in-out infinite;
+    box-shadow: 0 0 8px 1px var(--accent-glow);
+  }
+}
+
+/* Plain surface, no grid, no pattern - the only thing that decorates it is
+   the liquid cursor blob below. */
+.app-surface {
+  background-color: var(--background);
+}
+
+/* A soft, blurred, constantly-morphing blob of accent color that trails the
+   real cursor (--cursor-x/--cursor-y, set by CursorGlow.tsx) instead of a
+   plain circular spotlight. Rendered as its own fixed, negative-z-index
+   element (not a background-image) so filter: blur() can actually apply -
+   background gradients can't be blurred without blurring real content with
+   them. Sits behind everything: TopBar (z-30) and modals (z-50) both paint
+   above it safely. */
+.cursor-blob {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 480px;
+  height: 480px;
+  margin-left: -240px;
+  margin-top: -240px;
+  border-radius: 42% 58% 65% 35% / 45% 45% 55% 55%;
+  background: radial-gradient(circle, var(--accent), var(--accent-2) 55%, transparent 75%);
+  filter: blur(60px) saturate(1.3);
+  opacity: 0.4;
+  transform: translate(var(--cursor-x), var(--cursor-y));
+  transition: transform 0.15s ease-out;
+  animation: blob-morph 7s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes blob-morph {
+  0%,
+  100% {
+    border-radius: 42% 58% 65% 35% / 45% 45% 55% 55%;
+  }
+  25% {
+    border-radius: 58% 42% 35% 65% / 60% 40% 60% 40%;
+  }
+  50% {
+    border-radius: 50% 50% 42% 58% / 35% 65% 35% 65%;
+  }
+  75% {
+    border-radius: 65% 35% 58% 42% / 50% 50% 45% 55%;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .cursor-blob {
+    display: none;
   }
 }
 
@@ -177,6 +282,6 @@ body {
 @media (prefers-color-scheme: dark) {
   .tile-glow:hover {
     border-color: var(--accent);
-    box-shadow: 0 0 24px -4px var(--accent-glow);
+    box-shadow: 0 0 0 1px var(--accent), 0 0 14px -3px var(--accent-glow);
   }
 }

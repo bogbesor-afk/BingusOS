@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
-export type AccentColor = "pink" | "green" | "blue" | "orange";
+export type AccentColor = "thestrongest" | "hysteric" | "erd" | "supreme" | "nofaith" | "stussy";
 
 export type UserSettings = {
   accent_color: AccentColor;
@@ -14,7 +14,7 @@ export type UserSettings = {
 };
 
 const DEFAULT_SETTINGS: UserSettings = {
-  accent_color: "pink",
+  accent_color: "thestrongest",
   global_instructions: null,
   school_instructions: null,
   life_instructions: null,

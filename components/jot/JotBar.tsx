@@ -4,6 +4,11 @@ import { useState, useTransition } from "react";
 import { categoryCapture, type JotResult } from "@/lib/jot-actions";
 import type { Category } from "@/lib/categories";
 
+function formatShortDate(iso: string): string {
+  const [, month, day] = iso.split("-");
+  return `${month}/${day}`;
+}
+
 export default function JotBar({
   category,
   size = "md",
@@ -68,7 +73,7 @@ export default function JotBar({
       </div>
       {status && (
         <p className="text-xs text-zinc-500 dark:text-[var(--accent)]">
-          Saved as a {status.type}: &ldquo;{status.title}&rdquo;
+          {status.title} on {formatShortDate(status.date)}
         </p>
       )}
       {error && <p className="text-xs text-red-600">{error}</p>}

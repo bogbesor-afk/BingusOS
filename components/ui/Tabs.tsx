@@ -19,22 +19,22 @@ export default function Tabs({
   const bestMatch = matching.sort((a, b) => b.href.length - a.href.length)[0];
 
   return (
-    <nav className="flex gap-1 border-b border-black/[.08] px-6 dark:border-white/[.145]">
+    <nav className="flex border-b border-black/[.08] px-6 dark:border-white/[.145]">
       {tabs.map((tab) => {
         const active = tab.href === bestMatch?.href;
         return (
           <Link
             key={tab.href}
             href={tab.href}
-            className={`relative px-3 py-3 text-sm transition-colors ${
+            className={`relative flex-1 px-3 py-3 text-center text-sm transition-colors ${
               active
-                ? "font-medium text-black dark:text-zinc-50"
-                : "text-zinc-500 hover:text-black dark:text-zinc-400 dark:hover:text-zinc-300"
+                ? "font-semibold text-black dark:text-zinc-50"
+                : "font-normal text-zinc-500 hover:text-black dark:text-zinc-400 dark:hover:text-zinc-300"
             }`}
           >
             {tab.label}
             {active && (
-              <span className="absolute inset-x-3 -bottom-px h-0.5 bg-black dark:bg-[var(--accent)] dark:shadow-[0_0_8px_var(--accent-glow)]" />
+              <span className="absolute inset-x-3 -bottom-px h-[2px] bg-black dark:bg-[var(--accent)]" />
             )}
           </Link>
         );

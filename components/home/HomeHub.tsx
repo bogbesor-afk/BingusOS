@@ -17,9 +17,9 @@ const QUOTES = [
 ];
 
 const CATEGORIES = [
-  { key: "school", label: "School", desc: "Classes, deadlines, campus life" },
-  { key: "life", label: "Life", desc: "Everything outside the grind" },
-  { key: "work", label: "Work", desc: "The paycheck stuff" },
+  { key: "school", label: "BingusSchool", desc: "Classes, deadlines, campus life" },
+  { key: "life", label: "BingusLife", desc: "Everything outside the grind" },
+  { key: "work", label: "BingusWork", desc: "The paycheck stuff" },
 ] as const;
 
 export default function HomeHub() {
@@ -33,7 +33,7 @@ export default function HomeHub() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-10 p-8 text-center">
       <div>
-        <h1 className="text-4xl font-bold tracking-tight text-black dark:text-[var(--accent)] dark:[text-shadow:0_0_24px_var(--accent-glow)]">
+        <h1 className="led-underline text-6xl font-semibold tracking-tighter text-black dark:text-[var(--accent)] dark:[text-shadow:0_0_18px_var(--accent-glow),0_0_2px_var(--accent-glow)]">
           BingusOS
         </h1>
         <p className="mt-3 text-sm text-zinc-500 italic dark:text-zinc-400">

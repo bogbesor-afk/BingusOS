@@ -8,6 +8,17 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   work: "Work",
 };
 
+// Every page per category that reads tasks/shortcuts, so shared actions
+// (toggling a task, adding a shortcut) revalidate all of them instead of
+// assuming every category has exactly one "home" view like School's
+// college-bingus. Life has two: BingusThings and BingusCalendar both show
+// task data.
+export const CATEGORY_HOME_PATHS: Record<Category, string[]> = {
+  school: ["/school/college-bingus"],
+  life: ["/life/bingus-things", "/life/bingus-calendar"],
+  work: ["/work/bingus-inventory"],
+};
+
 export async function getOrCreateCategoryProject(
   supabase: SupabaseClient,
   userId: string,

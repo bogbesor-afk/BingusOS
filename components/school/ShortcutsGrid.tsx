@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import ShortcutFormModal from "@/components/school/ShortcutFormModal";
 import { createShortcut, deleteShortcut } from "@/lib/shortcuts-actions";
+import type { Category } from "@/lib/categories";
 
 type Shortcut = {
   id: string;
@@ -13,8 +14,10 @@ type Shortcut = {
 
 export default function ShortcutsGrid({
   shortcuts,
+  category = "school",
 }: {
   shortcuts: Shortcut[];
+  category?: Category;
 }) {
   const [adding, setAdding] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -23,7 +26,7 @@ export default function ShortcutsGrid({
     e.preventDefault();
     e.stopPropagation();
     startTransition(() => {
-      deleteShortcut(id, "school");
+      deleteShortcut(id, category);
     });
   }
 
@@ -76,7 +79,7 @@ export default function ShortcutsGrid({
       <ShortcutFormModal
         open={adding}
         onClose={() => setAdding(false)}
-        action={createShortcut.bind(null, "school")}
+        action={createShortcut.bind(null, category)}
       />
     </div>
   );

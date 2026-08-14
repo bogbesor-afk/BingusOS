@@ -7,7 +7,6 @@ import {
   useState,
   useTransition,
 } from "react";
-import Button from "@/components/ui/Button";
 
 type Message = { id: string; role: "user" | "assistant"; content: string };
 type Mode = "classic" | "unhinged";
@@ -91,14 +90,14 @@ export default function ChatPanel({
       <div className="flex items-center justify-between border-b border-black/[.08] px-4 py-2.5 dark:border-white/[.145]">
         <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300">
           <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-[var(--accent)] dark:shadow-[0_0_6px_1px_var(--accent-glow)]" />
-          {mode === "classic" ? "BingusOS — classic" : "BingusOS — unhinged"}
+          {mode === "classic" ? "BingusOS — classic" : "BingusOS — Bingus"}
         </span>
         <button
           type="button"
           onClick={toggleMode}
           className="jarvis-tap rounded-full border border-black/[.08] px-2.5 py-1 text-xs text-zinc-600 transition-colors hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-300 dark:hover:bg-white/[.06]"
         >
-          {mode === "classic" ? "Go unhinged" : "Go classic"}
+          {mode === "classic" ? "Go Bingus" : "Go classic"}
         </button>
       </div>
       <div
@@ -143,7 +142,7 @@ export default function ChatPanel({
       {error && <p className="px-4 pb-2 text-sm text-red-600">{error}</p>}
       <form
         onSubmit={handleSubmit}
-        className="flex items-stretch gap-2 border-t border-black/[.08] p-3 dark:border-white/[.145]"
+        className="flex items-end gap-2 border-t border-black/[.08] p-3 dark:border-white/[.145]"
       >
         <input type="hidden" name="mode" value={mode} />
         <textarea
@@ -153,11 +152,27 @@ export default function ChatPanel({
           onKeyDown={handleKeyDown}
           placeholder="Ask BingusOS anything... (Shift+Enter for a new line)"
           rows={2}
-          className="max-h-32 flex-1 resize-none overflow-y-auto rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)] dark:focus:shadow-[0_0_0_3px_var(--accent-glow)]"
+          className="max-h-32 flex-1 resize-none overflow-y-auto rounded-xl border border-black/[.08] bg-black/[.02] px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-black/40 dark:border-white/[.10] dark:bg-white/[.04] dark:text-zinc-50 dark:focus:border-[var(--accent)]/70 dark:focus:bg-white/[.06] dark:focus:shadow-[0_0_0_3px_var(--accent-glow)]"
         />
-        <Button type="submit" disabled={isPending} fullHeight className="shrink-0 px-5">
-          Send
-        </Button>
+        <button
+          type="submit"
+          disabled={isPending}
+          aria-label="Send message"
+          className="jarvis-tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-all disabled:opacity-40 dark:bg-gradient-to-br dark:from-[var(--accent)] dark:to-[var(--accent-2)] dark:text-white dark:shadow-[0_0_16px_-3px_var(--accent-glow)] dark:hover:shadow-[0_0_22px_-2px_var(--accent-glow)]"
+        >
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
       </form>
     </div>
   );

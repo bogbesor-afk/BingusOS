@@ -2,12 +2,13 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { openai, CHAT_MODEL } from "@/lib/openai";
-import { getOrCreateCategoryProject, type Category } from "@/lib/categories";
+import { CATEGORY_HOME_PATHS, getOrCreateCategoryProject, type Category } from "@/lib/categories";
 import { revalidatePath } from "next/cache";
 
 export type JotResult = {
   type: "note" | "task";
   title: string;
+  date: string;
 };
 
 export async function categoryCapture(
@@ -26,11 +27,16 @@ export async function categoryCapture(
   const projectId = await getOrCreateCategoryProject(supabase, user.id, category);
   const isSchool = category === "school";
 
+  const now = new Date();
+  const todayISO = now.toISOString().slice(0, 10);
+  const todayWeekday = now.toLocaleDateString("en-US", { weekday: "long" });
+
   const instructions =
     "You are a fast note/task classifier for BingusOS. Given a short piece of text the user just jotted down, decide whether it is better saved as a NOTE (information to remember) or a TASK (something to do, especially if it mentions a deadline or action verb). Always call exactly one tool." +
     (isSchool
       ? " If it's a task, also identify which school subject it belongs to (e.g. Math, English, Science, History), or null if unclear."
-      : "");
+      : "") +
+    ` Today is ${todayWeekday}, ${todayISO}. Rules for due_date on a task: if the text names a specific date, use it. If it names a weekday (e.g. "Monday") without a specific date, always use the SOONEST occurrence of that weekday on or after today (if today itself is that weekday, use today - never a past date). If the text mentions no day or date at all, always use today's date, ${todayISO}. due_date should almost never be null - only leave it null if you truly cannot infer a reasonable date.`;
 
   const taskProperties: Record<string, unknown> = {
     title: { type: "string", description: "The task title" },
@@ -98,7 +104,7 @@ export async function categoryCapture(
       user_id: user.id,
       project_id: projectId,
       title: args.title,
-      due_date: args.due_date || null,
+      due_date: args.due_date || todayISO,
       subject: isSchool ? args.subject || null : null,
     });
     if (error) throw new Error(error.message);
@@ -115,14 +121,15 @@ export async function categoryCapture(
   if (isSchool) {
     revalidatePath("/school/bingus-jot");
     revalidatePath("/school/college-bingus");
-    revalidatePath("/school/bingus-ai");
   } else {
     revalidatePath(`/${category}`);
+    CATEGORY_HOME_PATHS[category].forEach((p) => revalidatePath(p));
   }
   revalidatePath("/search");
 
   return {
     type: call.name === "save_as_task" ? "task" : "note",
     title: args.title ?? text,
+    date: call.name === "save_as_task" ? args.due_date || todayISO : todayISO,
   };
 }

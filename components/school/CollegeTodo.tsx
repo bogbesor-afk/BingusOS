@@ -3,10 +3,17 @@
 import { useState, useTransition } from "react";
 import TaskOrbCard from "@/components/tasks/TaskOrbCard";
 import { toggleTaskStatus } from "@/lib/tasks-actions";
+import type { Category } from "@/lib/categories";
 
-type Task = { id: string; title: string; due_date: string | null };
+type Task = { id: string; title: string; due_date: string | null; subject?: string | null };
 
-export default function CollegeTodo({ tasks }: { tasks: Task[] }) {
+export default function CollegeTodo({
+  tasks,
+  category = "school",
+}: {
+  tasks: Task[];
+  category?: Category;
+}) {
   const [visible, setVisible] = useState(tasks);
   const [warping, setWarping] = useState<Set<string>>(new Set());
   const [, startTransition] = useTransition();
@@ -14,7 +21,7 @@ export default function CollegeTodo({ tasks }: { tasks: Task[] }) {
   function handleComplete(task: Task) {
     setWarping((prev) => new Set(prev).add(task.id));
     startTransition(() => {
-      toggleTaskStatus(task.id, "school", true);
+      toggleTaskStatus(task.id, category, true);
     });
     setTimeout(() => {
       setVisible((prev) => prev.filter((t) => t.id !== task.id));
@@ -35,7 +42,7 @@ export default function CollegeTodo({ tasks }: { tasks: Task[] }) {
         <TaskOrbCard
           key={task.id}
           title={task.title}
-          caption={task.due_date ? `Due ${task.due_date}` : undefined}
+          caption={task.subject || undefined}
           done={false}
           colorVariant="purple"
           onToggle={() => handleComplete(task)}
