@@ -20,64 +20,17 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* Charcoal, not void-black - a "light black" surface regardless of theme.
-   Accent colors are drawn from designer streetwear palettes rather than a
-   generic color wheel, and show up as sharp thin LED-style lines or a
-   solid stamped block, never a soft ambient tint or bloom. */
+/* Blue-ink journal palette - a warm, slightly-off-black "page" (not
+   void-black) with a bone/ocean-blue accent carried over from the Stussy
+   theme that was last active before the theme picker was removed. No more
+   switching, just one fixed, designed look. */
 @media (prefers-color-scheme: dark) {
-  :root,
-  [data-accent="thestrongest"] {
-    /* The Strongest (La Paz, Bolivia) - yellow / black / white */
-    --background: #0a0a0a;
-    --foreground: #f5f5f4;
-    --accent: #f5c400;
-    --accent-2: #1a1a1a;
-    --accent-glow: rgba(245, 196, 0, 0.2);
-  }
-
-  [data-accent="hysteric"] {
-    /* Hysteric Glamour - white / red / blue */
-    --background: #0a0a0a;
-    --foreground: #f5f5f4;
-    --accent: #e0332e;
-    --accent-2: #3b6bd6;
-    --accent-glow: rgba(224, 51, 46, 0.18);
-  }
-
-  [data-accent="erd"] {
-    /* ERD - white / black / grey */
-    --background: #0a0a0a;
-    --foreground: #f5f5f4;
-    --accent: #e8e6e1;
-    --accent-2: #8a8a86;
-    --accent-glow: rgba(232, 230, 225, 0.16);
-  }
-
-  [data-accent="supreme"] {
-    /* Supreme - red / white / black */
-    --background: #0a0a0a;
-    --foreground: #f5f5f4;
-    --accent: #e2231a;
-    --accent-2: #f5f5f4;
-    --accent-glow: rgba(226, 35, 26, 0.2);
-  }
-
-  [data-accent="nofaith"] {
-    /* No Faith - bone / deep maroon, gothic minimal */
-    --background: #0a0a0a;
-    --foreground: #f5f5f4;
-    --accent: #e5ddd0;
-    --accent-2: #5c1a22;
-    --accent-glow: rgba(229, 221, 208, 0.16);
-  }
-
-  [data-accent="stussy"] {
-    /* Stussy - white / ocean blue, surf heritage */
-    --background: #0a0a0a;
-    --foreground: #f5f5f4;
+  :root {
+    --background: #0d0b09;
+    --foreground: #f0efe9;
     --accent: #f0efe9;
-    --accent-2: #3f6c85;
-    --accent-glow: rgba(240, 239, 233, 0.16);
+    --accent-2: #4b7c98;
+    --accent-glow: rgba(75, 124, 152, 0.4);
   }
 }
 
@@ -173,10 +126,24 @@ body {
   }
 }
 
-/* Plain surface, no grid, no pattern - the only thing that decorates it is
-   the liquid cursor blob below. */
+/* A dark dot-grid notebook page: faint dot grid, fine paper grain, and a
+   soft vignette toward the top edge, underneath the liquid cursor blob. */
 .app-surface {
   background-color: var(--background);
+}
+
+@media (prefers-color-scheme: dark) {
+  .app-surface {
+    background-image:
+      radial-gradient(ellipse 100% 260px at 50% 0%, rgba(0, 0, 0, 0.4), transparent),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(circle at 1px 1px, rgba(240, 239, 233, 0.08) 1px, transparent 0);
+    background-size:
+      100% 260px,
+      150px 150px,
+      22px 22px;
+    background-repeat: no-repeat, repeat, repeat;
+  }
 }
 
 /* A soft, blurred, constantly-morphing blob of accent color that trails the
