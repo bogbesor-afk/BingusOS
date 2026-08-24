@@ -1,7 +1,7 @@
 const COLOR_MAP = {
-  pink: "from-[var(--accent)] to-orange-300",
-  purple: "from-[var(--accent-2)] to-amber-300",
-  red: "from-red-600 to-orange-400",
+  pink: "from-[var(--accent)] to-emerald-200",
+  purple: "from-[var(--accent-2)] to-stone-300",
+  red: "from-stone-600 to-[var(--accent-2)]",
 };
 
 export default function TaskOrbCard({

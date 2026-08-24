@@ -1,21 +1,20 @@
 @import "tailwindcss";
 
-/* Warm notebook-paper palette - one fixed, designed look regardless of the
-   visitor's system light/dark setting (no more theme switching). Ink colors
-   are warm browns, not true black; the accent is a red-pen terracotta,
-   paired with a mustard-gold secondary - both read as "ink on paper"
-   rather than a screen glow. */
+/* Sage & natural notebook-paper palette - one fixed, designed look
+   regardless of the visitor's system light/dark setting (no more theme
+   switching). Soft oat paper, deep sage-charcoal ink, a muted sage-green
+   accent paired with clay - restrained and elegant rather than loud. */
 :root {
-  --background: #f5eedc;
-  --surface: #fffcf3;
-  --foreground: #2e2418;
-  --muted: #8a7860;
-  --border: rgba(46, 36, 24, 0.14);
-  --rule-line: rgba(90, 110, 140, 0.32);
-  --margin-line: rgba(178, 58, 42, 0.4);
-  --accent: #b23a2a;
-  --accent-2: #b8860b;
-  --accent-glow: rgba(178, 58, 42, 0.28);
+  --background: #f1f0e6;
+  --surface: #faf9f2;
+  --foreground: #33362c;
+  --muted: #84876f;
+  --border: rgba(51, 54, 44, 0.12);
+  --rule-line: rgba(124, 140, 110, 0.22);
+  --margin-line: rgba(168, 122, 92, 0.28);
+  --accent: #7c9070;
+  --accent-2: #a9835f;
+  --accent-glow: rgba(124, 144, 112, 0.28);
   /* Live cursor position, updated by CursorGlow.tsx on mousemove. Defaults
      keep the spotlight roughly centered before the first mouse move. */
   --cursor-x: 50vw;
@@ -120,12 +119,13 @@ body {
   animation:
     led-shimmer 3s linear infinite,
     led-pulse 2s ease-in-out infinite;
-  box-shadow: 0 0 6px 0 var(--accent-glow);
+  box-shadow: 0 0 4px 0 var(--accent-glow);
 }
 
-/* A loose-leaf notebook page: horizontal blue-grey rule lines, a red
-   vertical margin line, and fine paper grain underneath the liquid cursor
-   blob. One fixed theme now, so no media-query gating. */
+/* A loose-leaf notebook page: soft sage rule lines, a muted clay margin
+   line, and very fine paper grain underneath the liquid cursor blob - kept
+   subtle for a simple, elegant read rather than a loud legal-pad look. One
+   fixed theme now, so no media-query gating. */
 .app-surface {
   background-color: var(--background);
   background-image:
@@ -137,7 +137,7 @@ body {
       var(--margin-line) 48px,
       transparent 48px
     ),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0 0.08 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.2 0 0 0 0 0.22 0 0 0 0 0.15 0 0 0 0.025 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     repeating-linear-gradient(
       to bottom,
       transparent 0,
