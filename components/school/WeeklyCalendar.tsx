@@ -42,7 +42,7 @@ export default function WeeklyCalendar({
               {openTasks.slice(0, 4).map((task) => (
                 <span
                   key={task.id}
-                  className="bg-foreground/[.06] text-foreground block w-full min-w-0 truncate rounded px-1.5 py-1 text-xs"
+                  className="bg-surface border-border text-foreground block w-full min-w-0 truncate rounded-full border px-2 py-1 text-xs"
                 >
                   {task.title}
                 </span>

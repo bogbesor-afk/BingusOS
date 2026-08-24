@@ -26,11 +26,11 @@ export default function DayDetailModal({
             Nothing for this day.
           </p>
         ) : (
-          <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-[var(--accent)]">
+          <ul className="flex flex-col gap-2">
             {tasks.map((task) => (
               <li
                 key={task.id}
-                className={`text-sm ${
+                className={`bg-surface border-border rounded-full border px-3 py-1.5 text-sm ${
                   task.status === "done"
                     ? "text-muted line-through"
                     : "text-foreground"

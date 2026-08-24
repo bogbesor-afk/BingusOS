@@ -9,9 +9,7 @@
   --surface: #faf9f2;
   --foreground: #33362c;
   --muted: #84876f;
-  --border: rgba(51, 54, 44, 0.12);
-  --rule-line: rgba(124, 140, 110, 0.22);
-  --margin-line: rgba(168, 122, 92, 0.28);
+  --border: rgba(51, 54, 44, 0.32);
   --accent: #7c9070;
   --accent-2: #a9835f;
   --accent-glow: rgba(124, 144, 112, 0.28);
@@ -122,34 +120,10 @@ body {
   box-shadow: 0 0 4px 0 var(--accent-glow);
 }
 
-/* A loose-leaf notebook page: soft sage rule lines, a muted clay margin
-   line, and very fine paper grain underneath the liquid cursor blob - kept
-   subtle for a simple, elegant read rather than a loud legal-pad look. One
-   fixed theme now, so no media-query gating. */
+/* Flat paper surface - no more ruled lines or grain. Definition now comes
+   from darker outlines on cards/tiles instead of background texture. */
 .app-surface {
   background-color: var(--background);
-  background-image:
-    linear-gradient(
-      to right,
-      transparent 0,
-      transparent 47px,
-      var(--margin-line) 47px,
-      var(--margin-line) 48px,
-      transparent 48px
-    ),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.2 0 0 0 0 0.22 0 0 0 0 0.15 0 0 0 0.025 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 31px,
-      var(--rule-line) 31px,
-      var(--rule-line) 32px
-    );
-  background-size:
-    100% 100%,
-    150px 150px,
-    100% 32px;
-  background-repeat: no-repeat, repeat, repeat;
 }
 
 /* A soft, blurred, constantly-morphing wash of ink color that trails the
