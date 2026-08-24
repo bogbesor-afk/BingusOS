@@ -16,7 +16,7 @@ export default function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
-      <div className="materialize relative w-full max-w-md rounded-xl border border-black/[.08] bg-white p-6 dark:border-white/[.145] dark:bg-zinc-950 dark:shadow-[0_0_40px_-8px_var(--accent-glow)]">
+      <div className="materialize border-border bg-surface relative w-full max-w-md rounded-xl border p-6 shadow-[0_0_40px_-8px_var(--accent-glow)]">
         {children}
       </div>
     </div>

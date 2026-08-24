@@ -30,7 +30,7 @@ export default function ShortcutFormModal({
 
   return (
     <Modal open={open} onClose={onClose}>
-      <h2 className="led-underline mb-4 text-lg font-semibold text-black dark:text-zinc-50">
+      <h2 className="led-underline text-foreground mb-4 text-lg font-semibold">
         New link
       </h2>
       <form action={handleSubmit} className="flex flex-col gap-3">
@@ -38,20 +38,20 @@ export default function ShortcutFormModal({
           name="label"
           required
           placeholder="Label (e.g. Canvas)"
-          className="rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50"
+          className="border-border bg-background text-foreground rounded-md border px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
         />
         <input
           name="url"
           required
           type="url"
           placeholder="https://..."
-          className="rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50"
+          className="border-border bg-background text-foreground rounded-md border px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
         />
         <input
           name="image_url"
           type="url"
           placeholder="Picture URL (optional)"
-          className="rounded-md border border-black/[.08] px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50"
+          className="border-border bg-background text-foreground rounded-md border px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
         />
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="mt-2 flex justify-end gap-2">

@@ -48,7 +48,7 @@ export default function JotBar({
   return (
     <form
       onSubmit={handleSubmit}
-      className={`tile-glow flex flex-col gap-2 rounded-xl border border-black/[.08] bg-white dark:border-white/[.145] dark:bg-zinc-950 dark:shadow-[0_0_24px_-10px_var(--accent-glow)] ${
+      className={`tile-glow border-border bg-surface flex flex-col gap-2 rounded-xl border shadow-[0_0_24px_-10px_var(--accent-glow)] ${
         large ? "p-5" : "p-4"
       }`}
     >
@@ -57,14 +57,14 @@ export default function JotBar({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Tell BingusSchool anything..."
-          className={`flex-1 rounded-md border border-black/[.08] outline-none focus:border-black/40 dark:border-white/[.145] dark:bg-black dark:text-zinc-50 dark:focus:border-[var(--accent)] dark:focus:shadow-[0_0_0_3px_var(--accent-glow)] ${
+          className={`border-border bg-background text-foreground flex-1 rounded-md border outline-none focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_var(--accent-glow)] ${
             large ? "px-4 py-3 text-base" : "px-3 py-2 text-sm"
           }`}
         />
         <button
           type="submit"
           disabled={isPending}
-          className={`jarvis-tap shrink-0 rounded-md bg-foreground font-medium text-background transition-all hover:bg-[#383838] disabled:opacity-50 dark:hover:bg-[#ccc] dark:hover:shadow-[0_0_16px_-2px_var(--accent-glow)] ${
+          className={`jarvis-tap bg-foreground text-surface shrink-0 rounded-md font-medium transition-all hover:bg-[#1f1810] hover:shadow-[0_0_16px_-2px_var(--accent-glow)] disabled:opacity-50 ${
             large ? "px-5 text-base" : "h-10 px-4 text-sm"
           }`}
         >
@@ -72,7 +72,7 @@ export default function JotBar({
         </button>
       </div>
       {status && (
-        <p className="text-xs text-zinc-500 dark:text-[var(--accent)]">
+        <p className="text-xs text-[var(--accent)]">
           {status.title} on {formatShortDate(status.date)}
         </p>
       )}

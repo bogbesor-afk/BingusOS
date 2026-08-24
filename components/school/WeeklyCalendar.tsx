@@ -32,23 +32,23 @@ export default function WeeklyCalendar({
               onClick={() => allDayTasks.length > 0 && setExpandedDate(date)}
               className={`jarvis-tap flex min-h-[120px] min-w-0 flex-col gap-1.5 rounded-lg border p-2 text-left ${
                 isToday
-                  ? "border-[var(--accent)]/60 bg-black/[.02] dark:bg-white/[.04] dark:shadow-[0_0_14px_-6px_var(--accent-glow)]"
-                  : "border-black/[.08] dark:border-white/[.145]"
+                  ? "bg-foreground/[.03] border-[var(--accent)]/60 shadow-[0_0_14px_-6px_var(--accent-glow)]"
+                  : "border-border"
               }`}
             >
-              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-300">
+              <span className="text-muted text-xs font-medium">
                 {DAY_LABELS[i]} {date.slice(5)}
               </span>
               {openTasks.slice(0, 4).map((task) => (
                 <span
                   key={task.id}
-                  className="block w-full min-w-0 truncate rounded bg-black/[.05] px-1.5 py-1 text-xs text-black dark:bg-white/[.08] dark:text-zinc-50"
+                  className="bg-foreground/[.06] text-foreground block w-full min-w-0 truncate rounded px-1.5 py-1 text-xs"
                 >
                   {task.title}
                 </span>
               ))}
               {openTasks.length > 4 && (
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="text-muted text-xs">
                   +{openTasks.length - 4} more
                 </span>
               )}

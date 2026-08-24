@@ -1,11 +1,21 @@
 @import "tailwindcss";
 
+/* Warm notebook-paper palette - one fixed, designed look regardless of the
+   visitor's system light/dark setting (no more theme switching). Ink colors
+   are warm browns, not true black; the accent is a red-pen terracotta,
+   paired with a mustard-gold secondary - both read as "ink on paper"
+   rather than a screen glow. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --accent: #ec4899;
-  --accent-2: #a855f7;
-  --accent-glow: rgba(236, 72, 153, 0.45);
+  --background: #f5eedc;
+  --surface: #fffcf3;
+  --foreground: #2e2418;
+  --muted: #8a7860;
+  --border: rgba(46, 36, 24, 0.14);
+  --rule-line: rgba(90, 110, 140, 0.32);
+  --margin-line: rgba(178, 58, 42, 0.4);
+  --accent: #b23a2a;
+  --accent-2: #b8860b;
+  --accent-glow: rgba(178, 58, 42, 0.28);
   /* Live cursor position, updated by CursorGlow.tsx on mousemove. Defaults
      keep the spotlight roughly centered before the first mouse move. */
   --cursor-x: 50vw;
@@ -14,24 +24,13 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
   --color-accent: var(--accent);
   --font-sans: var(--font-quicksand);
   --font-mono: var(--font-geist-mono);
-}
-
-/* Blue-ink journal palette - a warm, slightly-off-black "page" (not
-   void-black) with a bone/ocean-blue accent carried over from the Stussy
-   theme that was last active before the theme picker was removed. No more
-   switching, just one fixed, designed look. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0d0b09;
-    --foreground: #f0efe9;
-    --accent: #f0efe9;
-    --accent-2: #4b7c98;
-    --accent-glow: rgba(75, 124, 152, 0.4);
-  }
 }
 
 body {
@@ -93,66 +92,74 @@ body {
   animation: pulse-glow 1.4s ease-in-out infinite;
 }
 
-/* A tight, moving LED underline for headings - hugs the text itself
+/* A tight, moving ink underline for headings - hugs the text itself
    (inline-block) rather than stretching full width, like a small label
-   flourish. Dark mode only. */
+   flourish. One fixed theme now, so no media-query gating. */
 .led-underline {
   position: relative;
   display: inline-block;
 }
 
-@media (prefers-color-scheme: dark) {
-  .led-underline::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -5px;
-    height: 2px;
-    border-radius: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      var(--accent),
-      rgba(255, 255, 255, 0.95),
-      var(--accent),
-      transparent
-    );
-    background-size: 200% 100%;
-    animation:
-      led-shimmer 3s linear infinite,
-      led-pulse 2s ease-in-out infinite;
-    box-shadow: 0 0 8px 1px var(--accent-glow);
-  }
+.led-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent),
+    var(--accent-2),
+    var(--accent),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation:
+    led-shimmer 3s linear infinite,
+    led-pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 6px 0 var(--accent-glow);
 }
 
-/* A dark dot-grid notebook page: faint dot grid, fine paper grain, and a
-   soft vignette toward the top edge, underneath the liquid cursor blob. */
+/* A loose-leaf notebook page: horizontal blue-grey rule lines, a red
+   vertical margin line, and fine paper grain underneath the liquid cursor
+   blob. One fixed theme now, so no media-query gating. */
 .app-surface {
   background-color: var(--background);
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 0,
+      transparent 47px,
+      var(--margin-line) 47px,
+      var(--margin-line) 48px,
+      transparent 48px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0 0.08 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      var(--rule-line) 31px,
+      var(--rule-line) 32px
+    );
+  background-size:
+    100% 100%,
+    150px 150px,
+    100% 32px;
+  background-repeat: no-repeat, repeat, repeat;
 }
 
-@media (prefers-color-scheme: dark) {
-  .app-surface {
-    background-image:
-      radial-gradient(ellipse 100% 260px at 50% 0%, rgba(0, 0, 0, 0.4), transparent),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-      radial-gradient(circle at 1px 1px, rgba(240, 239, 233, 0.08) 1px, transparent 0);
-    background-size:
-      100% 260px,
-      150px 150px,
-      22px 22px;
-    background-repeat: no-repeat, repeat, repeat;
-  }
-}
-
-/* A soft, blurred, constantly-morphing blob of accent color that trails the
+/* A soft, blurred, constantly-morphing wash of ink color that trails the
    real cursor (--cursor-x/--cursor-y, set by CursorGlow.tsx) instead of a
-   plain circular spotlight. Rendered as its own fixed, negative-z-index
-   element (not a background-image) so filter: blur() can actually apply -
-   background gradients can't be blurred without blurring real content with
-   them. Sits behind everything: TopBar (z-30) and modals (z-50) both paint
-   above it safely. */
+   plain circular spotlight. multiply blend + low opacity so it reads as
+   ink soaking into paper, not a screen glow. Rendered as its own fixed,
+   negative-z-index element (not a background-image) so filter: blur() can
+   actually apply - background gradients can't be blurred without blurring
+   real content with them. Sits behind everything: TopBar (z-30) and modals
+   (z-50) both paint above it safely. */
 .cursor-blob {
   position: fixed;
   top: 0;
@@ -163,8 +170,9 @@ body {
   margin-top: -240px;
   border-radius: 42% 58% 65% 35% / 45% 45% 55% 55%;
   background: radial-gradient(circle, var(--accent), var(--accent-2) 55%, transparent 75%);
-  filter: blur(60px) saturate(1.3);
-  opacity: 0.4;
+  filter: blur(70px) saturate(1.1);
+  opacity: 0.16;
+  mix-blend-mode: multiply;
   transform: translate(var(--cursor-x), var(--cursor-y));
   transition: transform 0.15s ease-out;
   animation: blob-morph 7s ease-in-out infinite;
@@ -185,12 +193,6 @@ body {
   }
   75% {
     border-radius: 65% 35% 58% 42% / 50% 50% 45% 55%;
-  }
-}
-
-@media (prefers-color-scheme: light) {
-  .cursor-blob {
-    display: none;
   }
 }
 
@@ -246,9 +248,7 @@ body {
   position: relative;
 }
 
-@media (prefers-color-scheme: dark) {
-  .tile-glow:hover {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent), 0 0 14px -3px var(--accent-glow);
-  }
+.tile-glow:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 14px -3px var(--accent-glow);
 }

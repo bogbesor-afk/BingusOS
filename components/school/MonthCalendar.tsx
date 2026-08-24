@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import DayDetailModal from "@/components/school/DayDetailModal";
+import { localISODate } from "@/lib/dates";
 
 type Task = { id: string; title: string; status: string };
 
@@ -28,7 +29,7 @@ export default function MonthCalendar({
   basePath: string;
 }) {
   const [expandedDate, setExpandedDate] = useState<string | null>(null);
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = localISODate(new Date());
 
   const cells: (string | null)[] = [
     ...Array(leadingBlanks).fill(null),
@@ -53,14 +54,14 @@ export default function MonthCalendar({
         <div className="flex items-center gap-2">
           <Link
             href={`${basePath}?view=month&month=${offset - 1}`}
-            className="jarvis-tap rounded-full border border-black/[.08] px-2 py-1 text-xs text-zinc-500 hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-300 dark:hover:bg-[#1a1a1a]"
+            className="jarvis-tap border-border text-muted hover:bg-foreground/[.05] rounded-full border px-2 py-1 text-xs"
           >
             ←
           </Link>
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-300">{label}</h2>
+          <h2 className="text-muted text-sm font-medium">{label}</h2>
           <Link
             href={`${basePath}?view=month&month=${offset + 1}`}
-            className="jarvis-tap rounded-full border border-black/[.08] px-2 py-1 text-xs text-zinc-500 hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-300 dark:hover:bg-[#1a1a1a]"
+            className="jarvis-tap border-border text-muted hover:bg-foreground/[.05] rounded-full border px-2 py-1 text-xs"
           >
             →
           </Link>
@@ -70,7 +71,7 @@ export default function MonthCalendar({
           {DAY_LABELS.map((label) => (
             <div
               key={label}
-              className="pb-1 text-center text-[11px] font-medium text-zinc-500 dark:text-zinc-300"
+              className="text-muted pb-1 text-center text-[11px] font-medium"
             >
               {label}
             </div>
@@ -87,13 +88,13 @@ export default function MonthCalendar({
                 onClick={() => dayTasks.length > 0 && setExpandedDate(date)}
                 className={`jarvis-tap flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border text-xs ${
                   isToday
-                    ? "border-[var(--accent)]/60 bg-black/[.02] dark:bg-white/[.04] dark:shadow-[0_0_10px_-6px_var(--accent-glow)]"
-                    : "border-black/[.08] dark:border-white/[.145]"
+                    ? "bg-foreground/[.03] border-[var(--accent)]/60 shadow-[0_0_10px_-6px_var(--accent-glow)]"
+                    : "border-border"
                 }`}
               >
-                <span className="text-black dark:text-zinc-50">{dayNum}</span>
+                <span className="text-foreground">{dayNum}</span>
                 {dayTasks.length > 0 && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] dark:shadow-[0_0_6px_1px_var(--accent-glow)]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_6px_1px_var(--accent-glow)]" />
                 )}
               </button>
             );

@@ -44,7 +44,7 @@ export default function ShortcutsGrid({
             onClick={(e) => handleDelete(e, shortcut.id)}
             disabled={isPending}
             aria-label="Remove link"
-            className="absolute top-0 right-0 hidden h-5 w-5 items-center justify-center rounded-full bg-black/[.08] text-xs text-zinc-600 group-hover:flex dark:bg-white/[.1] dark:text-zinc-300"
+            className="bg-foreground/[.08] text-muted absolute top-0 right-0 hidden h-5 w-5 items-center justify-center rounded-full text-xs group-hover:flex"
           >
             ×
           </button>
@@ -53,14 +53,14 @@ export default function ShortcutsGrid({
             <img
               src={shortcut.image_url}
               alt=""
-              className="h-12 w-12 rounded-full border border-black/[.08] object-cover dark:border-white/[.145] dark:shadow-[0_0_10px_-2px_var(--accent-glow)]"
+              className="border-border h-12 w-12 rounded-full border object-cover shadow-[0_0_10px_-2px_var(--accent-glow)]"
             />
           ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] text-sm font-semibold text-white dark:shadow-[0_0_10px_-2px_var(--accent-glow)]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] text-sm font-semibold text-white shadow-[0_0_10px_-2px_var(--accent-glow)]">
               {shortcut.label.slice(0, 1).toUpperCase()}
             </div>
           )}
-          <span className="w-full truncate text-xs text-zinc-600 dark:text-zinc-400">
+          <span className="text-muted w-full truncate text-xs">
             {shortcut.label}
           </span>
         </a>
@@ -68,9 +68,9 @@ export default function ShortcutsGrid({
 
       <button
         onClick={() => setAdding(true)}
-        className="jarvis-tap flex flex-col items-center gap-1.5 rounded-lg p-2 text-center text-zinc-500 dark:text-zinc-400"
+        className="jarvis-tap text-muted flex flex-col items-center gap-1.5 rounded-lg p-2 text-center"
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-black/[.15] dark:border-white/[.2]">
+        <div className="border-border flex h-12 w-12 items-center justify-center rounded-full border border-dashed">
           +
         </div>
         <span className="text-xs">Add</span>

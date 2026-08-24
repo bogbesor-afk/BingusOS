@@ -11,9 +11,9 @@ export default function ProgressTube({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="h-3 w-full overflow-hidden rounded-full border border-black/[.08] bg-black/[.04] dark:border-white/[.145] dark:bg-white/[.05]">
+      <div className="border-border bg-foreground/[.05] h-3 w-full overflow-hidden rounded-full border">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-zinc-400 to-zinc-600 transition-[width] duration-500 dark:from-[var(--accent-2)] dark:to-[var(--accent)] dark:shadow-[0_0_10px_1px_var(--accent-glow)]"
+          className="h-full rounded-full bg-gradient-to-r from-[var(--accent-2)] to-[var(--accent)] shadow-[0_0_10px_1px_var(--accent-glow)] transition-[width] duration-500"
           style={{
             width: `${pct}%`,
             backgroundImage:
@@ -22,7 +22,7 @@ export default function ProgressTube({
           }}
         />
       </div>
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+      <p className="text-muted text-xs">
         {label ?? `${done}/${total} done`} · {pct}%
       </p>
     </div>

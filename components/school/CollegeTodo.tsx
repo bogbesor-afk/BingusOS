@@ -30,7 +30,7 @@ export default function CollegeTodo({
 
   if (visible.length === 0) {
     return (
-      <div className="rounded-xl border border-black/[.08] bg-white p-6 text-center text-sm text-zinc-600 dark:border-white/[.145] dark:bg-zinc-950 dark:text-zinc-400">
+      <div className="border-border bg-surface text-muted rounded-xl border p-6 text-center text-sm">
         All caught up.
       </div>
     );

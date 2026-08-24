@@ -6,10 +6,8 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variants = {
-  primary:
-    "bg-foreground text-background hover:bg-[#383838] dark:hover:bg-[#ccc] dark:hover:shadow-[0_0_16px_-2px_var(--accent-glow)]",
-  outline:
-    "border border-black/[.08] text-zinc-600 hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-100 dark:hover:bg-[#1a1a1a]",
+  primary: "bg-foreground text-surface hover:bg-[#1f1810] hover:shadow-[0_0_16px_-2px_var(--accent-glow)]",
+  outline: "border-border text-muted hover:bg-foreground/[.05] border",
 };
 
 export default function Button({

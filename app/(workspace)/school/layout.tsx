@@ -8,7 +8,7 @@ export default function SchoolLayout({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="px-6 pt-6">
-        <h1 className="led-underline text-lg font-semibold text-black dark:text-zinc-50">
+        <h1 className="led-underline text-foreground text-lg font-semibold">
           School
         </h1>
       </div>

@@ -125,23 +125,23 @@ export default async function CollegeBingusPage({
               <>
                 <Link
                   href={`/school/college-bingus?week=${offset - 1}`}
-                  className="jarvis-tap rounded-full border border-black/[.08] px-2 py-1 text-xs text-zinc-500 hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-300 dark:hover:bg-[#1a1a1a]"
+                  className="jarvis-tap border-border text-muted hover:bg-foreground/[.05] rounded-full border px-2 py-1 text-xs"
                 >
                   ←
                 </Link>
-                <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-300">
+                <h2 className="text-muted text-sm font-medium">
                   {weekLabel}
                 </h2>
                 <Link
                   href={`/school/college-bingus?week=${offset + 1}`}
-                  className="jarvis-tap rounded-full border border-black/[.08] px-2 py-1 text-xs text-zinc-500 hover:bg-black/[.04] dark:border-white/[.145] dark:text-zinc-300 dark:hover:bg-[#1a1a1a]"
+                  className="jarvis-tap border-border text-muted hover:bg-foreground/[.05] rounded-full border px-2 py-1 text-xs"
                 >
                   →
                 </Link>
                 {offset !== 0 && (
                   <Link
                     href="/school/college-bingus"
-                    className="text-xs text-zinc-500 underline dark:text-zinc-400"
+                    className="text-muted text-xs underline"
                   >
                     Back to this week
                   </Link>
@@ -149,13 +149,13 @@ export default async function CollegeBingusPage({
               </>
             )}
           </div>
-          <div className="flex gap-1 self-start rounded-full border border-black/[.08] p-1 dark:border-white/[.145]">
+          <div className="border-border flex gap-1 self-start rounded-full border p-1">
             <Link
               href="/school/college-bingus"
               className={`jarvis-tap rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                 !isMonthView
-                  ? "bg-black/[.06] text-black dark:bg-white/[.08] dark:text-zinc-50"
-                  : "text-zinc-500 hover:text-black dark:text-zinc-400 dark:hover:text-zinc-200"
+                  ? "bg-foreground/[.08] text-foreground"
+                  : "text-muted hover:text-foreground"
               }`}
             >
               Week
@@ -164,8 +164,8 @@ export default async function CollegeBingusPage({
               href="/school/college-bingus?view=month"
               className={`jarvis-tap rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                 isMonthView
-                  ? "bg-black/[.06] text-black dark:bg-white/[.08] dark:text-zinc-50"
-                  : "text-zinc-500 hover:text-black dark:text-zinc-400 dark:hover:text-zinc-200"
+                  ? "bg-foreground/[.08] text-foreground"
+                  : "text-muted hover:text-foreground"
               }`}
             >
               Month
@@ -190,17 +190,17 @@ export default async function CollegeBingusPage({
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
-          <h2 className="led-underline text-lg font-semibold text-black dark:text-white">
+          <h2 className="led-underline text-foreground text-lg font-semibold">
             To do
           </h2>
           {dateGroups.length === 0 ? (
-            <div className="rounded-xl border border-black/[.08] bg-white p-6 text-center text-sm text-zinc-600 dark:border-white/[.145] dark:bg-zinc-950 dark:text-zinc-400">
+            <div className="border-border bg-surface text-muted rounded-xl border p-6 text-center text-sm">
               All caught up.
             </div>
           ) : (
             dateGroups.map(([dateKey, tasks]) => (
               <div key={dateKey} className="flex flex-col gap-2">
-                <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <h3 className="text-muted text-xs font-medium">
                   {dateHeading(dateKey, todayISO)}
                 </h3>
                 <CollegeTodo tasks={tasks ?? []} />
@@ -209,7 +209,7 @@ export default async function CollegeBingusPage({
           )}
         </div>
         <div className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-300">
+          <h2 className="text-muted text-sm font-medium">
             Quick links
           </h2>
           <ShortcutsGrid shortcuts={shortcuts ?? []} />

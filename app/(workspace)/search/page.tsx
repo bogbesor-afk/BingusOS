@@ -32,10 +32,10 @@ export default async function SearchPage({
   if (!query) {
     return (
       <div className="flex flex-1 flex-col gap-6 p-6">
-        <h1 className="text-lg font-semibold text-black dark:text-zinc-50">
+        <h1 className="text-lg font-semibold text-foreground">
           Search
         </h1>
-        <Card className="p-6 text-center text-zinc-600 dark:text-zinc-400">
+        <Card className="p-6 text-center text-muted">
           Type something in the search bar above to get started.
         </Card>
       </div>
@@ -68,19 +68,19 @@ export default async function SearchPage({
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
-      <h1 className="text-lg font-semibold text-black dark:text-zinc-50">
+      <h1 className="text-lg font-semibold text-foreground">
         Search results for &ldquo;{query}&rdquo;
       </h1>
 
       {!hasResults && (
-        <Card className="p-6 text-center text-zinc-600 dark:text-zinc-400">
+        <Card className="p-6 text-center text-muted">
           No matches found.
         </Card>
       )}
 
       {notes.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
+          <h2 className="text-muted text-sm font-medium">
             Notes
           </h2>
           <div className="flex flex-col gap-2">
@@ -90,11 +90,11 @@ export default async function SearchPage({
                 href={categoryHref("note")}
               >
                 <Card className="tile-glow p-4">
-                  <p className="font-medium text-black dark:text-zinc-50">
+                  <p className="font-medium text-foreground">
                     {note.title || "Untitled note"}
                   </p>
                   {note.content && (
-                    <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
+                    <p className="line-clamp-2 text-sm text-muted">
                       {note.content}
                     </p>
                   )}
@@ -107,7 +107,7 @@ export default async function SearchPage({
 
       {tasks.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
+          <h2 className="text-muted text-sm font-medium">
             Tasks
           </h2>
           <div className="flex flex-col gap-2">
@@ -117,10 +117,10 @@ export default async function SearchPage({
                 href={categoryHref("task")}
               >
                 <Card className="tile-glow flex items-center justify-between p-4">
-                  <span className="text-black dark:text-zinc-50">
+                  <span className="text-foreground">
                     {task.title}
                   </span>
-                  <span className="text-xs text-zinc-500">{task.status}</span>
+                  <span className="text-muted text-xs">{task.status}</span>
                 </Card>
               </Link>
             ))}

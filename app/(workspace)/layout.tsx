@@ -10,7 +10,7 @@ export default function WorkspaceLayout({
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <TopBar />
       <CursorGlow />
-      <main className="app-surface flex min-h-0 flex-1 flex-col overflow-y-auto bg-zinc-50">
+      <main className="app-surface flex min-h-0 flex-1 flex-col overflow-y-auto">
         {children}
       </main>
     </div>
